@@ -21,6 +21,65 @@ A Django website where farmers find out what is wrong with their crop and buy th
 Each login page only accepts its own account type: a farmer can't sign in on the shop
 or admin page, and so on.
 
+## How it works
+
+```mermaid
+flowchart LR
+    F[Farmer] -->|picks crop, ticks signs| D[Disease finder]
+    D -->|ranked problems| R[Products in 3 levels with dose]
+    R --> L[Shop listings: price and stock]
+    L --> C[Cart and cash-on-delivery checkout]
+    C --> O[Order per shop]
+    S[Fertilizer shop] -->|sets price and stock| L
+    S -->|confirms and delivers| O
+    A[Admin] -->|approves licence| S
+```
+
+### Farmer
+
+1. Picks a crop in the disease finder and ticks the signs seen on the plants (English and Hindi).
+2. Gets the most likely problems with a match percentage, cause and prevention.
+3. Sees branded products for that problem in three levels, with dose, and which approved shops stock them.
+4. Adds products to the cart and checks out with cash on delivery. A cart with products
+   from several shops becomes one order per shop.
+5. Follows the order, and can cancel it while it is still pending. Cancelling puts the stock back.
+
+### Fertilizer shop
+
+1. Registers with its fertilizer dealer licence number. Farmers can't see the shop until an admin approves it.
+2. Chooses products from the catalog and sets its own price and stock.
+3. Moves each order through its stages: pending, confirmed, out for delivery, delivered.
+   A shop can cancel until the order goes out, which also puts the stock back.
+
+### Admin
+
+Approves shops and watches farmers, products, orders and diseases in `/panel/`.
+`/django-admin/` edits every record.
+
+### How the finder scores a problem
+
+For each problem of the chosen crop (`diagnosis/logic.py`):
+
+```
+coverage = matched signs / all signs of the problem
+explains = matched signs / all signs the farmer ticked
+score    = 100 x (0.6 x coverage + 0.4 x explains)
+```
+
+It is a rule-based score, not machine learning, and it gives guidance rather than a lab diagnosis.
+
+## Project structure
+
+| App | What it does | Main models |
+|---|---|---|
+| `accounts` | Three roles, separate logins and registration | `User`, `Shop` |
+| `catalog` | Branded products and each shop's offers | `Brand`, `Category`, `Product`, `Listing` |
+| `diagnosis` | Crops, symptoms, diseases, scoring | `Crop`, `Symptom`, `Disease`, `Recommendation`, `DiagnosisLog` |
+| `orders` | Cart, checkout, order stages | `Order`, `OrderItem` |
+| `core` | Home page, dashboards, admin panel, seed command | none |
+
+Built with Python, Django, SQLite, HTML, CSS and JavaScript. `templates/` and `static/` hold the pages and styling.
+
 ## Run it (Windows, macOS or Linux)
 
 ```bash
@@ -81,11 +140,13 @@ Fungicide doses are from the manufacturers' labels; where a dose comes from an
 ICAR / TNAU / NHB advisory instead, it says "KVK advisory". Diseases caused by fungi
 are treated with fungicides, because fertiliser alone does not cure them.
 
-The finder scores each problem by how many of its signs the farmer ticked and how
-much of what they ticked it explains (`diagnosis/logic.py`).
-
 ## Tests
 
 ```bash
 python manage.py test tests
 ```
+
+## Before putting it online
+
+Set `DJANGO_SECRET_KEY` to a private value and `DJANGO_DEBUG=0`, limit `ALLOWED_HOSTS`
+in `config/settings.py` to your domain, and load data with `--no-demo`.
