@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ product }}{% endblock %}
+{% block content %}
+<p class="small" style="margin-top:24px"><a href="{% url 'catalog:list' %}">Fertilizers</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></p>
+<div class="detail">
+  <div>
+    {% include "includes/product_img.html" %}
+    {% if product.image_url and not product.image %}
+    <p class="source-note">Photo shown from <a href="{{ product.official_url|default:product.brand.website }}" target="_blank" rel="noopener">{{ product.brand.manufacturer }}'s official website</a>. KisanKart links to it and does not host a copy.</p>
+    {% endif %}
+  </div>
+  <div>
+    <span class="brand-name muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">{{ product.brand.name }}</span>
+    <h1>{{ product.name }}</h1>
+    <div class="tags"><span class="pill">{{ product.category.name }}</span>{% if product.grade %}<span class="pill yellow">{{ product.grade }}</span>{% endif %}</div>
+    <p style="font-size:17px">{{ product.description }}</p>
+    <dl class="spec">
+      {% if product.composition %}<dt>Composition</dt><dd>{{ product.composition }}</dd>{% endif %}
+      {% if product.pack_size %}<dt>Pack size</dt><dd>{{ product.pack_size }}</dd>{% endif %}
+      {% if product.suitable_crops %}<dt>Suitable crops</dt><dd>{{ product.suitable_crops }}</dd>{% endif %}
+      {% if product.dosage %}<dt>How to use</dt><dd>{{ product.dosage }}</dd>{% endif %}
+      {% if product.mrp %}<dt>MRP</dt><dd>₹{{ product.mrp|floatformat:2|intcomma }}{% if product.category.slug == 'primary' %} (Government fixed){% endif %}</dd>{% endif %}
+      <dt>Manufacturer</dt><dd>{{ product.brand.manufacturer }}{% if product.official_url %} · <a href="{{ product.official_url }}" target="_blank" rel="noopener">Official product page ↗</a>{% endif %}</dd>
+    </dl>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-head"><h3>Buy from a verified shop</h3><span class="muted small">{{ listings|length }} shop{{ listings|length|pluralize }}</span></div>
+      {% for l in listings %}
+      <div class="offer">
+        <div class="shop"><b>{{ l.shop.name }}</b><div class="muted small">{{ l.shop.district }}, {{ l.shop.state }} · Licence {{ l.shop.licence_no }}</div></div>
+        <div><span class="price">₹{{ l.price|floatformat:0|intcomma }}</span>
+          <div class="small">{% if l.stock == 0 %}<span class="pill red">Out of stock</span>{% elif l.stock < 10 %}<span class="pill yellow">Only {{ l.stock }} left</span>{% else %}<span class="pill">{{ l.stock }} in stock</span>{% endif %}</div></div>
+        {% if l.stock > 0 %}
+          {% if user.is_authenticated and user.is_farmer %}
+          <form method="post" action="{% url 'orders:cart_add' l.pk %}">{% csrf_token %}
+            <input type="number" name="qty" value="1" min="1" max="{{ l.stock }}" aria-label="Quantity">
+            <button class="btn btn-primary btn-sm">Add to cart</button>
+          </form>
+          {% elif not user.is_authenticated %}
+          <a class="btn btn-sm" href="{% url 'accounts:login_farmer' %}?next={{ request.path }}">Log in to order</a>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% empty %}
+      <div class="empty">No verified shop stocks this product yet.</div>
+      {% endfor %}
+    </div>
+
+    {% if treats %}
+    <div class="card card-pad" style="margin-top:20px">
+      <h3>Recommended for</h3>
+      <div class="tags">{% for r in treats %}<a class="pill{% if r.disease.cause == 'fungal' %} violet{% else %} yellow{% endif %}" href="{% url 'diagnosis:disease' r.disease.slug %}">{{ r.disease.crop.name }}: {{ r.disease.name }}</a>{% endfor %}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% if related %}
+<h2 style="margin-top:40px">More in {{ product.category.name }}</h2>
+<div class="products">{% for product in related %}{% include "includes/product_card.html" %}{% endfor %}</div>
+{% endif %}
+<div style="height:40px"></div>
+{% endblock %}

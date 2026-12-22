@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Branded fertilizers{% endblock %}
+{% block content %}
+<div class="page-head" style="margin-top:28px">
+  <div><h1>Branded fertilizers</h1><p class="muted">{{ total }} genuine product{{ total|pluralize }} from IFFCO, Coromandel Gromor and Mahadhan</p></div>
+  <a class="btn btn-yellow" href="{% url 'diagnosis:finder' %}">Not sure what to buy? Find crop disease</a>
+</div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, grade (e.g. 10-26-26) or nutrient">
+  <select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if request.GET.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <select name="brand"><option value="">All brands</option>{% for b in brands %}<option value="{{ b.slug }}" {% if request.GET.brand == b.slug %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+  <input type="text" name="crop" value="{{ request.GET.crop }}" placeholder="Crop, e.g. cotton" style="width:160px">
+  <select name="sort"><option value="">Sort: brand</option><option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Lowest price</option><option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name</option></select>
+  <label class="check"><input type="checkbox" name="in_stock" value="1" {% if request.GET.in_stock %}checked{% endif %}> In stock</label>
+  <button class="btn btn-primary">Apply</button>
+</form>
+{% if page.object_list %}
+<div class="products">{% for product in page %}{% include "includes/product_card.html" %}{% endfor %}</div>
+{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+  {% if page.has_previous %}<a class="btn btn-sm" href="?{{ querystring }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-sm" href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+</div>{% endif %}
+{% else %}<div class="card empty">No products match. <a href="{% url 'catalog:list' %}">Clear filters</a></div>{% endif %}
+<div style="height:40px"></div>
+{% endblock %}

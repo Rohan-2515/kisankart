@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>All orders</h1></div></div>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Order</th><th>Farmer</th><th>Shop</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead><tbody>
+  {% for o in orders %}<tr><td><b>{{ o.code }}</b></td><td>{{ o.farmer }}</td><td>{{ o.shop.name }}</td><td>₹{{ o.total|floatformat:0|intcomma }}</td><td>{% include "includes/status.html" %}</td><td class="small">{{ o.created_at|date:"d M Y, H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">No orders yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

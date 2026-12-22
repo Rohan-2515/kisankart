@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block title %}Farmers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Farmers</h1><p class="muted">{{ farmers|length }} registered</p></div>
+<form class="filters" style="margin:0"><input type="search" name="q" value="{{ q }}" placeholder="Name, phone or district"><button class="btn">Search</button></form></div>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Name</th><th>Phone</th><th>Village / district</th><th>State</th><th>Land</th><th>Orders</th><th>Joined</th></tr></thead><tbody>
+  {% for f in farmers %}<tr><td><b>{{ f }}</b><div class="muted small">@{{ f.username }}</div></td><td>{{ f.phone }}</td><td>{{ f.village }}, {{ f.district }}</td><td>{{ f.state }}</td><td>{% if f.land_acres %}{{ f.land_acres }} acres{% endif %}</td><td>{{ f.n_orders }}</td><td class="small">{{ f.date_joined|date:"d M Y" }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="empty">No farmers found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}My stock{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My stock &amp; prices</h1><p class="muted">{{ listings|length }} products listed by {{ shop.name }}</p></div>
+  <a class="btn btn-primary" href="{% url 'catalog:listing_add' %}">+ Add product</a>
+</div>
+{% if not shop.is_approved %}<div class="notice" style="margin-bottom:16px">Your shop is waiting for admin approval. Farmers will see your products once it's approved.</div>{% endif %}
+<div class="card table-wrap">
+<table>
+  <thead><tr><th></th><th>Product</th><th>Category</th><th>Your price</th><th>Stock</th><th></th></tr></thead>
+  <tbody>
+  {% for l in listings %}
+  <tr>
+    <td>{% if l.product.photo %}<img class="thumb" src="{{ l.product.photo }}" alt="" referrerpolicy="no-referrer" loading="lazy">{% endif %}</td>
+    <td><b>{{ l.product.name }}</b><div class="muted small">{{ l.product.brand.name }} · {{ l.product.pack_size }}</div></td>
+    <td class="small">{{ l.product.category.name }}</td>
+    <td>₹{{ l.price|floatformat:0|intcomma }}{% if l.product.mrp and l.price > l.product.mrp %} <span class="pill red">Above MRP</span>{% endif %}</td>
+    <td>{% if l.stock == 0 %}<span class="pill red">0</span>{% elif l.stock < 10 %}<span class="pill yellow">{{ l.stock }}</span>{% else %}{{ l.stock }}{% endif %}</td>
+    <td style="white-space:nowrap"><a class="btn btn-sm" href="{% url 'catalog:listing_edit' l.pk %}">Edit</a>
+      <form method="post" action="{% url 'catalog:listing_delete' l.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-sm btn-danger">Remove</button></form></td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="empty">No products yet. Add the branded products you sell.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

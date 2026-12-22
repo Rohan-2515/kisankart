@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}Shop dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shop.name }}</h1><p class="muted">{{ shop.address }}, {{ shop.district }} · Licence {{ shop.licence_no }}</p></div>
+{% if shop.is_approved %}<span class="pill">Verified shop</span>{% else %}<span class="pill yellow">Waiting for approval</span>{% endif %}</div>
+{% if not shop.is_approved %}<div class="notice" style="margin-bottom:20px">The admin is checking your licence. You can add products and prices now; farmers will see them once your shop is approved.</div>{% endif %}
+<div class="stats">
+  <div class="stat"><b>{{ stats.listings }}</b><span>Products listed</span></div>
+  <div class="stat y"><b>{{ stats.pending }}</b><span>Orders to confirm</span></div>
+  <div class="stat"><b>{{ stats.low_stock }}</b><span>Low on stock</span></div>
+  <div class="stat g"><b>₹{{ stats.sales|floatformat:0|intcomma }}</b><span>Delivered sales</span></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <div class="card-head"><h3>Latest orders</h3><a class="small" href="{% url 'orders:shop_orders' %}">Manage</a></div>
+    <div class="table-wrap"><table><tbody>
+    {% for o in recent %}<tr><td><b>{{ o.code }}</b><div class="muted small">{{ o.farmer }}</div></td><td>₹{{ o.total|floatformat:0|intcomma }}</td><td>{% include "includes/status.html" %}</td></tr>
+    {% empty %}<tr><td class="empty">No orders yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Low stock</h3><a class="small" href="{% url 'catalog:my_listings' %}">Update stock</a></div>
+    <div class="table-wrap"><table><tbody>
+    {% for l in low %}<tr><td>{{ l.product }}</td><td>{% if l.stock == 0 %}<span class="pill red">Out</span>{% else %}<span class="pill yellow">{{ l.stock }} left</span>{% endif %}</td></tr>
+    {% empty %}<tr><td class="empty">All products well stocked.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}

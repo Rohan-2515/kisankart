@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block title %}{% if listing %}Edit{% else %}Add{% endif %} product{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if listing %}Update {{ listing.product.name }}{% else %}Add a product to your shop{% endif %}</h1>
+<p class="muted">Pick from the KisanKart catalog of branded products. Set your own selling price and stock.</p></div></div>
+<div class="card card-pad" style="max-width:640px">
+  <form method="post">{% csrf_token %}
+    {% for f in form %}{% include "includes/field.html" %}{% endfor %}
+    <button class="btn btn-primary">Save</button> <a class="btn" href="{% url 'catalog:my_listings' %}">Cancel</a>
+  </form>
+  <p class="muted small" style="margin-top:16px">Can't find a product? Ask the admin to add it. Only genuine branded products are allowed.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your cart</h1><p class="muted">Items from different shops become separate orders. Pay cash on delivery.</p></div></div>
+{% if lines %}
+<div class="grid" style="grid-template-columns:1fr 340px;align-items:start">
+  <div class="grid">
+  {% for shop, shop_lines in by_shop.items %}
+    <div class="card">
+      <div class="card-head"><h3>{{ shop.name }}</h3><span class="muted small">{{ shop.district }}</span></div>
+      <div class="table-wrap"><table><tbody>
+      {% for line in shop_lines %}
+      <tr>
+        <td style="width:56px">{% if line.listing.product.photo %}<img class="thumb" src="{{ line.listing.product.photo }}" alt="" referrerpolicy="no-referrer">{% endif %}</td>
+        <td><b>{{ line.listing.product.name }}</b><div class="muted small">{{ line.listing.product.brand.name }} · ₹{{ line.listing.price|floatformat:0|intcomma }} each</div></td>
+        <td><form method="post" action="{% url 'orders:cart_update' line.listing.pk %}" style="display:flex;gap:6px">{% csrf_token %}
+          <input type="number" name="qty" value="{{ line.qty }}" min="0" max="{{ line.listing.stock }}" style="width:70px"><button class="btn btn-sm">Update</button></form></td>
+        <td style="text-align:right"><b>₹{{ line.total|floatformat:0|intcomma }}</b></td>
+      </tr>
+      {% endfor %}
+      </tbody></table></div>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="card card-pad">
+    <h3>Checkout</h3>
+    <p class="price">₹{{ total|floatformat:0|intcomma }}</p>
+    <form method="post" action="{% url 'orders:checkout' %}">{% csrf_token %}
+      <div class="field"><label for="address">Delivery address</label><textarea id="address" name="address" rows="3" required>{% if user.village %}{{ user.village }}, {{ user.district }}, {{ user.state }} {{ user.pincode }}{% endif %}</textarea></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" value="{{ user.phone }}"></div>
+      <div class="field"><label for="note">Note for shop <span class="muted small">(optional)</span></label><input id="note" name="note"></div>
+      <button class="btn btn-primary btn-block btn-lg">Place order · Cash on delivery</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="card empty">Your cart is empty. <a href="{% url 'catalog:list' %}">Browse fertilizers</a> or <a href="{% url 'diagnosis:finder' %}">find what your crop needs</a>.</div>
+{% endif %}
+{% endblock %}

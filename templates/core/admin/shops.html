@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% block title %}Fertilizer shops{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fertilizer shops</h1><p class="muted">Check the dealer licence before approving.</p></div>
+<div class="portal-switch" style="margin:0"><a href="?" class="{% if not state %}on{% endif %}">All</a><a href="?state=pending" class="{% if state == 'pending' %}on{% endif %}">Pending</a><a href="?state=approved" class="{% if state == 'approved' %}on{% endif %}">Approved</a></div></div>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Shop</th><th>Owner</th><th>Licence / GSTIN</th><th>Location</th><th>Products</th><th>Orders</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for s in shops %}<tr>
+    <td><b>{{ s.name }}</b><div class="muted small">Joined {{ s.created_at|date:"d M Y" }}</div></td>
+    <td>{{ s.owner }}<div class="muted small">{{ s.phone }}</div></td>
+    <td>{{ s.licence_no }}<div class="muted small">{{ s.gst_no|default:"—" }}</div></td>
+    <td>{{ s.district }}, {{ s.state }}</td><td>{{ s.n_listings }}</td><td>{{ s.n_orders }}</td>
+    <td>{% if s.is_approved %}<span class="pill">Approved</span>{% else %}<span class="pill yellow">Pending</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'core:admin_shop_toggle' s.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if s.is_approved %}<button class="btn btn-sm btn-danger">Suspend</button>{% else %}<button class="btn btn-sm btn-dark">Approve</button>{% endif %}</form></td>
+  </tr>{% empty %}<tr><td colspan="8" class="empty">No shops.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

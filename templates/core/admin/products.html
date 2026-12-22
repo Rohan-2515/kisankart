@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Products</h1><p class="muted">{{ products|length }} branded products. Add or edit them in the database admin.</p></div>
+<div style="display:flex;gap:8px"><form class="filters" style="margin:0"><select name="category" onchange="this.form.submit()"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if cat == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></form>
+<a class="btn btn-primary" href="{% url 'admin:catalog_product_add' %}">+ Add product</a></div></div>
+<div class="card table-wrap"><table>
+  <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Pack</th><th>MRP</th><th>Shops</th><th></th></tr></thead><tbody>
+  {% for p in products %}<tr>
+    <td>{% if p.photo %}<img class="thumb" src="{{ p.photo }}" alt="" referrerpolicy="no-referrer" loading="lazy">{% endif %}</td>
+    <td><a href="{{ p.get_absolute_url }}"><b>{{ p.name }}</b></a><div class="muted small">{{ p.grade }}</div></td>
+    <td>{{ p.brand.name }}</td><td class="small">{{ p.category.name }}</td><td class="small">{{ p.pack_size }}</td>
+    <td>{% if p.mrp %}₹{{ p.mrp|floatformat:2|intcomma }}{% else %}<span class="muted">—</span>{% endif %}</td><td>{{ p.n_shops }}</td>
+    <td><a class="btn btn-sm" href="{% url 'admin:catalog_product_change' p.pk %}">Edit</a></td>
+  </tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

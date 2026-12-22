@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Right fertilizer for the right crop problem{% endblock %}
+{% block body %}
+{% include "includes/messages.html" %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="pill yellow">Only genuine branded products</span>
+      <h1 style="margin-top:14px">Find what's wrong with your crop and buy the right fix from a verified shop.</h1>
+      <p class="lead">Tick the signs you see on your crop. KisanKart tells you the likely disease or deficiency, recommends branded fertilisers and fungicides from IFFCO, Coromandel Gromor and Mahadhan, and shows which licensed shop near you has them.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'diagnosis:finder' %}">Find crop disease</a>
+        <a class="btn btn-lg" href="{% url 'catalog:list' %}">Browse {{ stats.products }} fertilizers</a>
+      </div>
+      <p class="muted small">New here? <a href="{% url 'accounts:register_farmer' %}">Create a farmer account</a> or <a href="{% url 'accounts:register_shop' %}">register your fertilizer shop</a>.</p>
+      <p style="margin-top:28px"><a class="scroll-hint" href="#portals">↓ Scroll to pick your portal</a></p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-card main">
+        <img src="https://iffco-public-assets.s3.ap-south-1.amazonaws.com/s3fs-public/2025-10/DAP-18-46-0-category-page.png" alt="" referrerpolicy="no-referrer">
+        <div class="grade">18-46-0</div>
+        <b>IFFCO DAP, 50 kg bag</b>
+        <div style="display:flex;justify-content:space-between;border-top:2px solid #14231a;margin-top:10px;padding-top:8px;font-weight:600"><span>₹1,350 MRP</span><span>In stock</span></div>
+      </div>
+      <div class="hero-card diag">
+        <span class="part">Paddy · 2 signs ticked</span>
+        <h3 style="margin:6px 0">Blast (झोंका रोग)</h3>
+        <div class="meter"><i style="width:92%"></i></div>
+        <p class="small muted" style="margin:8px 0 0">Recommended: <b>Lancia</b> 500 g/acre</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="portals" id="portals">
+  <div class="container">
+    <h2>Pick your portal</h2>
+    <p class="sub">Farmers, fertilizer shops and the KisanKart admin each have their own login.</p>
+    <div class="portal-grid">
+      <div class="portal finder">
+        <span class="pill">No login needed</span>
+        <h3>Crop disease finder</h3>
+        <p>{{ stats.problems }} diseases and deficiencies across {{ stats.crops }} crops, each mapped to the branded products that treat them.</p>
+        <div class="links"><a class="btn btn-dark" href="{% url 'diagnosis:finder' %}">Start</a><a class="btn" href="{% url 'diagnosis:library' %}">Disease library</a></div>
+      </div>
+      <div class="portal">
+        <span class="pill">Farmers</span>
+        <h3>Buy fertilizer</h3>
+        <p>Compare shop prices for the same branded product, order in a few taps and pay cash on delivery.</p>
+        <div class="links"><a class="btn btn-yellow" href="{% url 'accounts:login_farmer' %}">Farmer login</a><a class="btn" href="{% url 'accounts:register_farmer' %}">Register</a></div>
+      </div>
+      <div class="portal">
+        <span class="pill">Fertilizer shops</span>
+        <h3>Sell to farmers</h3>
+        <p>Register with your dealer licence. Once approved, set your prices and stock and receive orders.</p>
+        <div class="links"><a class="btn btn-yellow" href="{% url 'accounts:login_shop' %}">Shop login</a><a class="btn" href="{% url 'accounts:register_shop' %}">Register shop</a></div>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div><b>{{ stats.products }}</b><span>branded products</span></div>
+      <div><b>{{ stats.brands }}</b><span>manufacturers</span></div>
+      <div><b>{{ stats.shops }}</b><span>verified shops</span></div>
+      <div><b>{{ stats.problems }}</b><span>crop problems covered</span></div>
+    </div>
+    <div class="brand-row"><span class="pill">IFFCO</span><span class="pill">Coromandel Gromor</span><span class="pill">Mahadhan</span></div>
+    <p class="small" style="margin-top:28px;color:#9fb3a7">Admin? <a href="{% url 'accounts:login_admin' %}" style="color:#e3efe6">Admin login</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block footer %}{% endblock %}

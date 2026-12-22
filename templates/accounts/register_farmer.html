@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Farmer registration{% endblock %}
+{% block content %}
+<div class="card card-pad form-card form-wide">
+  <h1>Create a farmer account</h1>
+  <p class="muted">Free. Use it to order fertilizer and keep a record of your crop checks.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="form-grid">
+      {% include "includes/field.html" with f=form.first_name %}
+      {% include "includes/field.html" with f=form.phone %}
+      {% include "includes/field.html" with f=form.village %}
+      {% include "includes/field.html" with f=form.district %}
+      {% include "includes/field.html" with f=form.state %}
+      {% include "includes/field.html" with f=form.pincode %}
+      {% include "includes/field.html" with f=form.land_acres %}
+      {% include "includes/field.html" with f=form.username %}
+      {% include "includes/field.html" with f=form.password1 %}
+      {% include "includes/field.html" with f=form.password2 %}
+    </div>
+    <button class="btn btn-primary btn-lg">Create account</button>
+  </form>
+  <p class="muted small" style="margin-top:16px">Already registered? <a href="{% url 'accounts:login_farmer' %}">Log in</a>. Own a shop? <a href="{% url 'accounts:register_shop' %}">Register your shop</a>.</p>
+</div>
+{% endblock %}

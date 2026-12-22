@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My profile</h1><p class="muted">Username: {{ user.username }}</p></div></div>
+<div class="card card-pad" style="max-width:760px">
+  <form method="post">{% csrf_token %}
+    <div class="form-grid">{% for f in form %}{% include "includes/field.html" %}{% endfor %}</div>
+    <button class="btn btn-primary">Save</button>
+  </form>
+</div>
+{% endblock %}

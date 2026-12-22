@@ -1,0 +1,1 @@
+<span class="pill{% if o.status == 'pending' %} yellow{% elif o.status == 'confirmed' %} blue{% elif o.status == 'out' %} violet{% elif o.status == 'cancelled' %} red{% endif %}">{{ o.get_status_display }}</span>

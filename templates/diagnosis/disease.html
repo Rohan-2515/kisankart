@@ -1,0 +1,19 @@
+{% extends user.is_authenticated|yesno:"app_base.html,base.html" %}
+{% block title %}{{ disease.name }} in {{ disease.crop.name }}{% endblock %}
+{% block content %}
+<p class="small" style="margin-top:24px"><a href="{% url 'diagnosis:library' %}">Disease library</a> / {{ disease.crop.name }}</p>
+<div class="card" style="margin-bottom:30px">
+  <div class="card-pad">
+    <span class="pill{% if disease.cause == 'fungal' %} violet{% else %} yellow{% endif %}">{{ disease.get_cause_display }}</span>
+    <h1 style="margin-top:10px">{{ disease.name }} in {{ disease.crop.name }} <span class="muted" style="font-weight:500;font-size:.7em">{{ disease.hindi_name }}</span></h1>
+    <p style="font-size:17px">{{ disease.description }}</p>
+    <h3>Signs to look for</h3>
+    <ul>{% for s in disease.symptoms.all %}<li>{{ s.text }} <span class="muted">({{ s.hindi_text }})</span></li>{% endfor %}</ul>
+    <p><b>Cause:</b> {{ disease.pathogen }}</p>
+    <p><b>Prevention:</b> {{ disease.prevention }}</p>
+  </div>
+  <div class="card-head" style="border-top:1px solid var(--line)"><h3>Recommended branded products</h3></div>
+  {% include "includes/rec_tiers.html" %}
+</div>
+<p class="notice">Read the product label and follow the dose. Check with your local KVK if unsure.</p>
+{% endblock %}

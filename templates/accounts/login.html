@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ portal.title }}{% endblock %}
+{% block content %}
+<div class="card card-pad form-card">
+  <div class="portal-switch">
+    <a href="{% url 'accounts:login_farmer' %}" class="{% if portal.who == 'farmer' %}on{% endif %}">Farmer</a>
+    <a href="{% url 'accounts:login_shop' %}" class="{% if portal.who == 'shop' %}on{% endif %}">Fertilizer shop</a>
+    <a href="{% url 'accounts:login_admin' %}" class="{% if portal.who == 'admin' %}on{% endif %}">Admin</a>
+  </div>
+  <h1>{{ portal.title }}</h1>
+  <p class="muted">{{ portal.blurb }}</p>
+  <form method="post">{% csrf_token %}
+    {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    {% include "includes/field.html" with f=form.username %}
+    {% include "includes/field.html" with f=form.password %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary btn-block btn-lg">Log in</button>
+  </form>
+  {% if portal.register %}<p class="muted small" style="margin-top:16px">No account yet? <a href="{% url portal.register %}">Register here</a>.</p>{% endif %}
+</div>
+{% endblock %}

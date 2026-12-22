@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Marketplace overview</h1><p class="muted">Signed in as {{ user }}</p></div><a class="btn" href="{% url 'admin:index' %}">Open Django admin</a></div>
+<div class="stats">
+  <div class="stat"><b>{{ stats.farmers }}</b><span>Farmers</span></div>
+  <div class="stat"><b>{{ stats.shops }}</b><span>Approved shops</span></div>
+  <div class="stat y"><b>{{ stats.pending_shops }}</b><span>Shops waiting for approval</span></div>
+  <div class="stat"><b>{{ stats.products }}</b><span>Branded products</span></div>
+  <div class="stat"><b>{{ stats.orders }}</b><span>Orders</span></div>
+  <div class="stat g"><b>₹{{ stats.delivered_value|floatformat:0|intcomma }}</b><span>Delivered order value</span></div>
+  <div class="stat"><b>{{ stats.diseases }}</b><span>Crop problems in finder</span></div>
+  <div class="stat"><b>{{ stats.checks }}</b><span>Disease checks run</span></div>
+</div>
+<div class="card" style="margin-bottom:20px">
+  <div class="card-head"><h3>Shops waiting for approval</h3><a class="small" href="{% url 'core:admin_shops' %}?state=pending">See all</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Shop</th><th>Owner</th><th>Licence</th><th>Location</th><th></th></tr></thead><tbody>
+    {% for s in pending %}<tr><td><b>{{ s.name }}</b></td><td>{{ s.owner }}<div class="muted small">{{ s.phone }}</div></td><td>{{ s.licence_no }}</td><td>{{ s.district }}, {{ s.state }}</td>
+      <td><form method="post" action="{% url 'core:admin_shop_toggle' s.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-dark">Approve</button></form></td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">Nothing waiting.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<div class="grid g3">
+  <div class="card"><div class="card-head"><h3>Orders by status</h3></div><div class="card-pad">
+    {% for r in status_rows %}<div style="display:grid;grid-template-columns:130px 1fr 30px;gap:10px;align-items:center;margin-bottom:10px"><span class="small">{{ r.label }}</span><div class="bar" style="width:{{ r.pct }}%"></div><b>{{ r.n }}</b></div>
+    {% empty %}<p class="muted">No orders yet.</p>{% endfor %}</div></div>
+  <div class="card"><div class="card-head"><h3>Top problems found</h3></div><div class="card-pad">
+    {% for p in top_problems %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ p.crop__name }}: {{ p.top_disease__name }}</span><b>{{ p.n }}</b></div>
+    {% empty %}<p class="muted">No checks yet.</p>{% endfor %}</div></div>
+  <div class="card"><div class="card-head"><h3>Newest members</h3></div><div class="card-pad">
+    {% for u in new_users %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ u }}</span><span class="pill grey">{{ u.get_role_display }}</span></div>{% endfor %}</div></div>
+</div>
+{% endblock %}

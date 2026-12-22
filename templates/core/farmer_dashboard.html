@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Namaste, {{ user.first_name|default:user.username }}</h1><p class="muted">{{ user.village }}{% if user.district %}, {{ user.district }}{% endif %}</p></div></div>
+<div class="grid g2" style="margin-bottom:24px">
+  <a class="card card-pad" href="{% url 'diagnosis:finder' %}" style="text-decoration:none;color:inherit;background:var(--yellow);border-color:var(--yellow)">
+    <h2>Something wrong with your crop?</h2><p style="margin:0">Tick the signs you see and get the right branded product and dose.</p>
+  </a>
+  <div class="stats" style="margin:0;grid-template-columns:1fr 1fr">
+    <div class="stat g"><b>{{ active }}</b><span>Active orders</span></div>
+    <div class="stat y"><b>{{ cart_count }}</b><span>Items in cart</span></div>
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <div class="card-head"><h3>Recent orders</h3><a class="small" href="{% url 'orders:my_orders' %}">See all</a></div>
+    <div class="table-wrap"><table><tbody>
+    {% for o in orders %}<tr><td><b>{{ o.code }}</b><div class="muted small">{{ o.shop.name }}</div></td><td>₹{{ o.total|floatformat:0|intcomma }}</td><td>{% include "includes/status.html" %}</td></tr>
+    {% empty %}<tr><td class="empty">No orders yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Your crop checks</h3><a class="small" href="{% url 'diagnosis:finder' %}">New check</a></div>
+    <div class="table-wrap"><table><tbody>
+    {% for c in checks %}<tr><td>{{ c.crop.emoji }} {{ c.crop.name }}</td><td>{% if c.top_disease %}<a href="{% url 'diagnosis:disease' c.top_disease.slug %}">{{ c.top_disease.name }}</a>{% else %}<span class="muted">No match</span>{% endif %}</td><td class="muted small">{{ c.created_at|date:"d M" }}</td></tr>
+    {% empty %}<tr><td class="empty">No checks yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}

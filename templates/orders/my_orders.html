@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% load humanize %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My orders</h1></div></div>
+<div class="grid">
+{% for o in orders %}
+  <div class="card">
+    <div class="card-head"><div><h3>Order {{ o.code }}</h3><span class="muted small">{{ o.shop.name }} · {{ o.created_at|date:"d M Y, H:i" }}</span></div>{% include "includes/status.html" %}</div>
+    <div class="card-pad">
+      {% for i in o.items.all %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ i.quantity }} × {{ i.product }}</span><span>₹{{ i.line_total|floatformat:0|intcomma }}</span></div>{% endfor %}
+      <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><b>Total</b><b>₹{{ o.total|floatformat:0|intcomma }}</b></div>
+      {% if o.status == 'pending' %}<form method="post" action="{% url 'orders:cancel' o.pk %}" style="margin-top:12px">{% csrf_token %}<button class="btn btn-sm btn-danger">Cancel order</button></form>{% endif %}
+    </div>
+  </div>
+{% empty %}<div class="card empty">No orders yet.</div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+<div class="pimg{% if not product.photo %} noimg{% endif %}">{% if product.photo %}<img src="{{ product.photo }}" alt="{{ product.brand.name }} {{ product.name }} pack" loading="lazy" referrerpolicy="no-referrer">{% endif %}<span class="tile">{{ product.tile_label }}</span>{% if show_grade and product.grade %}<span class="grade-tag">{{ product.grade }}</span>{% endif %}</div>
