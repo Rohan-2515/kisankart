@@ -32,6 +32,11 @@ class FarmerRegistrationForm(UserCreationForm):
         fields = ("username", "first_name", "phone", "village", "district", "state", "pincode", "land_acres")
         labels = {"username": "Username"}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Django puts the cursor in the username box, halfway down the form, so phones open the page scrolled.
+        self.fields["username"].widget.attrs.pop("autofocus", None)
+
     def clean_phone(self):
         return _phone(self.cleaned_data["phone"])
 
@@ -50,6 +55,10 @@ class ShopkeeperAccountForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "first_name", "email")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.pop("autofocus", None)
 
     def save(self, commit=True):
         user = super().save(commit=False)
