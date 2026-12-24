@@ -7,7 +7,7 @@ from google.genai import errors
 
 from assistant import bot
 from assistant.models import ChatMessage
-from assistant.safety import DOSE_NOTE, MEDICINE_NOTE, remove_doses, urgent_kind
+from assistant.safety import CARD_NOTE, DOSE_NOTE, MEDICINE_NOTE, remove_doses, urgent_kind
 from catalog.models import Product
 from diagnosis.models import Disease
 
@@ -102,15 +102,20 @@ class ChatTests(SeededTestCase):
         r = self.ask(problem_ids=[blast.slug], farmer_named_problem=True, product_ids=["rallis-ergon"],
                      answer="Ergon spray karein. Paani kam rakhein.", speak="हेक्साकोनाज़ोल डालें। पानी कम रखें।").json()
         self.assertEqual(r["products"], [])
-        self.assertEqual(r["text"], f"Paani kam rakhein.\n{MEDICINE_NOTE['hinglish']}")
-        self.assertEqual(r["speak"], f"पानी कम रखें।\n{MEDICINE_NOTE['hi']}")
+        self.assertEqual(r["text"], f"Paani kam rakhein.\n{MEDICINE_NOTE['hinglish']}\n{CARD_NOTE['hinglish']}")
+        self.assertEqual(r["speak"], f"पानी कम रखें।\n{MEDICINE_NOTE['hi']}\n{CARD_NOTE['hi']}")
         self.assertTrue(r["problems"][0]["medicines"])
         self.assertNotIn("rallis-ergon", self.ai.call_args.args[2])
 
     def test_medicine_the_farmer_asks_about_is_shown(self):
-        r = self.ask("Ergon kis kaam aata hai?", answer="Ergon ki jaankari neeche card mein hai.").json()
+        r = self.ask("Ergon kis kaam aata hai?", answer="Ergon angoor ke liye hai.").json()
         self.assertEqual([p["name"] for p in r["products"]], ["Tata Rallis Ergon"])
         self.assertIn("Ergon", r["text"])
+        self.assertIn("Kresoxim", self.ai.call_args.args[2])
+
+    def test_ai_talk_about_cards_is_removed(self):
+        r = self.ask(answer="Neeche card mein dekhein. Patte hatayein. Soil health card banwayein.").json()
+        self.assertEqual(r["text"], "Patte hatayein. Soil health card banwayein.")
 
     def test_spoken_text_in_english_letters_tries_next_model(self):
         wrong = answer(speak="Subah paani dein.")
