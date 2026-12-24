@@ -131,17 +131,19 @@ function resize() {
 }
 
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.5), ZERO = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-const go = { trac: 0, tDist: 0, farm: 0 }, spots3 = spots.map((b) => onFruit(+b.dataset.u, +b.dataset.v, new THREE.Vector3()));
+const go = { trac: 0, tDist: 0, farm: 0, cut: 0 }, spots3 = spots.map((b) => onFruit(+b.dataset.u, +b.dataset.v, new THREE.Vector3()));
 
 // the tractor and the farmer keep working while you read, whether or not you scroll
 function actors(t, time, dt) {
+  // at the end of the row the film cuts back to its start, so the work never stops
+  if (go.cut || go.trac > 41 || go.farm > 41) { const was = go.cut; go.cut += dt / 0.6; if (was < 1 && go.cut >= 1) { go.trac = 5; go.farm = -2; } if (go.cut >= 2) go.cut = 0; }
   const W = world, onT = t > 1.80 && t < 3.2, onW = t > 1.95 && t < 3.05, onF = t < 1.0 || onW || (t > 7.85 && t < 9.05);
-  if (onT) { const v = 0.95 * clamp((44 - go.trac) / 4); go.trac += v * dt * (calm ? 0 : 1); U.uTrac.value.set(go.trac, calm ? 0.6 : clamp(v), 0); } else { go.trac = 5; U.uTrac.value.set(t < 1.8 ? -9 : 60, 0, 0); }
+  if (onT) { const v = 0.95; go.trac += v * dt * (calm ? 0 : 1); U.uTrac.value.set(go.trac, calm ? 0.6 : clamp(v), 0); } else { go.trac = 5; U.uTrac.value.set(t < 1.8 ? -9 : 60, 0, 0); }
   W.tractor.group.visible = onT || t < 1.8 || t > 8.7; const rest = !onT; ANCHOR.tractor.set(go.trac, 0, 4.2);
   W.tractor.group.position.set(rest ? (t < 1.8 ? -9 : 30) : go.trac, 0, 4.2); W.tractor.roll(go.trac, time, onT && !calm); W.driver.group.visible = onT || t < 1.8; if (W.driver.group.visible) W.driver.sit(time, go.trac);
   W.dust.visible = W.smoke.visible = onT;
   if (onW && t < 2.62) go.farm = go.trac - 8; // he works the row the tractor has just left
-  else if (onF) go.farm += 0.40 * dt * (calm ? 0 : clamp((44 - go.farm) / 2)); else go.farm = -2; ANCHOR.farmer.set(go.farm, 0, 2.62);
+  else if (onF) go.farm += 0.40 * dt * (calm ? 0 : 1); else go.farm = -2; ANCHOR.farmer.set(go.farm, 0, 2.62);
   W.sprayer.group.visible = W.mist.visible = W.fine.visible = onF;
   if (onF) { W.sprayer.group.position.copy(ANCHOR.farmer); W.sprayer.walk(go.farm, time, calm); U.uNoz.value.copy(W.sprayer.nozzle); U.uAim.value.copy(W.sprayer.aim); }
   const near = t > 2.95 && t < 6.1; W.fruit.group.visible = near; if (near) W.fruit.run(time, U.uWet.value);
@@ -197,7 +199,7 @@ function draw(t, time, dt) {
 
   // passing through the soil: a short dark moment, no hard cut
   const dive = Math.max(1 - Math.abs(c.pos.y + 0.02) / 0.13, 0) * (t > 5.9 && t < 7.1 ? 1 : 0);
-  W.post.render(W.scene, cam, { focus: c.focus || 1, ap: calm ? c.ap * 0.6 : c.ap, glow: below ? 0.10 : 0.022 + U.uNight.value * 0.05, rays: below ? 0 : 1, fade: clamp(dive * 1.15), fadeCol: [0.055, 0.032, 0.02], warp: -0.03 });
+  W.post.render(W.scene, cam, { focus: c.focus || 1, ap: calm ? c.ap * 0.6 : c.ap, glow: below ? 0.10 : 0.022 + U.uNight.value * 0.05, rays: below ? 0 : 1, fade: clamp(Math.max(dive, go.cut ? 1.25 - Math.abs(go.cut - 1) * 1.25 : 0) * 1.15), fadeCol: [0.055, 0.032, 0.02], warp: -0.03 });
 }
 
 /* the last step: the pomegranate on the table opens, and each piece is a way into the site */
@@ -241,24 +243,26 @@ function frame(now) {
   if (calm && t === shownT && (T < 5 || T > 8)) return; shownT = t;
   draw(t, clock + 20, dt);
   // late frames for a second in a row: one quality step down
-  if (document.visibilityState === "visible" && raw < 0.5) { seen++; slow = slow * 0.95 + raw * 0.05; if (seen > 45 && slow > 0.026 && world.q < world.Q.length - 1) { quality(world.q + 1); seen = 0; slow = 0.016; } }
+  if (document.visibilityState === "visible" && raw < 0.5 && now - readyAt > 4000) { seen++; slow = slow * 0.95 + raw * 0.05; if (seen > 45 && slow > 0.026 && world.q < world.Q.length - 1) { quality(world.q + 1); seen = 0; slow = 0.016; } }
 }
 measure(); addEventListener("resize", resize); addEventListener("load", resize); document.fonts?.ready.then(measure);
 runCues(storyTime()); runArc(storyTime());
-const noPicture = (why) => { console.error("KisanKart 3D is off:", why); world = null; drawable = false; root.classList.add("nogl"); };
-let tries = 0;
+const noPicture = (why) => { console.error("KisanKart 3D is off:", why); run++; world = null; drawable = false; root.classList.add("nogl"); };
+let tries = 0, run = 0, readyAt = 0;
 async function start() {
+  const mine = ++run;  // a start that lost its graphics card half-way must not touch the next one
   if (renderer) {
     // a main shader the graphics driver refuses would leave a black page: show the pictures instead
     const broken = []; renderer.debug.onShaderError = (gl, prog, vs, fs) => { broken.push(gl.getProgramInfoLog(prog) || gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || "shader"); };
     try {
       buildWorld();
       // drivers can need many seconds here; not waiting for them in one go keeps the page usable
-      await renderer.compileAsync(world.scene, world.camera);
+      await Promise.race([Promise.all([renderer.compileAsync(world.scene, world.camera), renderer.compileAsync(world.post.warm(), world.post.cam)]), new Promise((ok) => setTimeout(ok, 20000))]);
+      if (mine !== run) return;
       draw(calm ? REST[0] : storyTime(), 20, 0.016);
       if (broken.length) noPicture(broken.join(" | "));
-      else drawable = true;
-    } catch (e) { noPicture(e); }
+      else { drawable = true; readyAt = performance.now(); }
+    } catch (e) { if (mine !== run) return; noPicture(e); }
   }
   root.classList.add("ready");
 }
@@ -269,4 +273,4 @@ requestAnimationFrame((n) => { last = n; frame(n); });  // text and pictures fol
 setTimeout(start, 30);
 
 // For checking single moments of the story: kisanHome3d.still(3.5)
-window.kisanHome3d = { still(t, time = 24) { manual = true; intro = 1; for (let i = 0; i < 40; i++) update(t, 0.05); if (world) draw(t, time, 0.05); }, play() { manual = false; }, info: () => ({ q: world?.q, dpr: world?.dpr, tris: world?.post.tris, T }), quality: (q) => quality(q), sound: (t) => sound.set(t), goTo };
+window.kisanHome3d = { still(t, time = 24) { manual = true; intro = 1; for (let i = 0; i < 40; i++) update(t, 0.05); if (world) draw(t, time, 0.05); }, play() { manual = false; }, info: () => ({ q: world?.q, dpr: world?.dpr, tris: world?.post.tris, T }), quality: (q) => quality(q), go, sound: (t) => sound.set(t), goTo };

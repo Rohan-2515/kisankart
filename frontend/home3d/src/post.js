@@ -55,6 +55,8 @@ export class Post {
       }`, { ...lens, t: T(), b0: T(), b1: T(), bl: T(), ry: T(), px: V(), uRay: { value: 0 }, uGlow: { value: 0.1 }, uExp: U.uExp, uTime: U.uTime, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3() }, uAsp: { value: 1 }, uUnderT: { value: 0 }, uWarp: { value: 0 } });
     this.sun = new THREE.Vector3();
   }
+  // every pass on a mesh, for compiling them before the first frame
+  warm() { const s = new THREE.Scene(); for (const m of [this.first, this.down, this.up, this.rays, this.comp]) s.add(new THREE.Mesh(this.quad.geometry, m)); return s; }
   resize(w, h) {
     (this.all || []).forEach((t) => { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); });
     const rt = (a, b, o = {}) => new THREE.WebGLRenderTarget(Math.max(a | 0, 2), Math.max(b | 0, 2), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
