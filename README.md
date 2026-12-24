@@ -59,6 +59,20 @@ Products, doses and steps never come from the AI. They come from the database an
 No AI is right every time, so the page always says that the answer is an estimate and points to the KVK.
 Every check is kept in `/django-admin/` under Photo checks, with its photos.
 
+### Kisan Sahayak (chatbot with voice)
+
+1. The 🎤 button on every page opens a chat window. The farmer types or speaks in Hinglish, Hindi, Marathi or English.
+2. `assistant/bot.py` sends the question, the last few messages and our problem and product lists to Google Gemini.
+   It uses lighter free models than the photo check (`CHATBOT_MODELS`), because each model has its own daily quota.
+3. Gemini writes the advice and picks problems and products by id. Names, doses and prices on the cards come from
+   the database. A sentence where the AI writes a dose itself is removed (`assistant/safety.py`).
+4. If the farmer only described signs, the card shows signs to compare and the photo check, not medicines.
+5. Poisoning and suicide risk are also spotted without the AI, and show emergency numbers even when nobody is logged in.
+   These messages are not stored.
+
+Speech to text and text to speech are the browser's own and free. Speaking needs Chrome or Edge, microphone
+permission, and `localhost` or HTTPS. Each user gets 40 questions in 24 hours (`CHATBOT_DAILY_LIMIT`).
+
 ### Fertilizer shop
 
 1. Registers with its fertilizer dealer licence number. Farmers can't see the shop until an admin approves it.
@@ -108,7 +122,7 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000
 
-### Turn on the AI photo check
+### Turn on the AI photo check and chatbot
 
 The rest of the site works without this.
 

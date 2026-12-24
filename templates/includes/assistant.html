@@ -1,0 +1,24 @@
+{% load static %}
+<div class="ks" data-assistant data-ask="{% url 'assistant:ask' %}" data-history="{% url 'assistant:history' %}" data-clear="{% url 'assistant:clear' %}" data-login="{% url 'accounts:login_farmer' %}" data-user="{% if user.is_authenticated %}{{ user.pk }}{% endif %}" data-csrf="{{ csrf_token }}">
+  <button type="button" class="ks-fab" data-ks-toggle aria-expanded="false" aria-controls="ks-panel"><span aria-hidden="true">🎤</span> Kisan Sahayak</button>
+  <section class="ks-panel" id="ks-panel" role="dialog" aria-label="Kisan Sahayak chatbot" hidden>
+    <header class="ks-head">
+      <div><b>Kisan Sahayak</b><span>AI chatbot · bolkar ya likhkar poochein</span></div>
+      <button type="button" data-ks-toggle aria-label="Band karein">✕</button>
+    </header>
+    <div class="ks-tools">
+      <select data-ks-lang aria-label="Bhasha"><option value="hinglish">Hinglish</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="en">English</option></select>
+      <label><input type="checkbox" data-ks-auto> Har jawab sunayein</label>
+      <button type="button" data-ks-clear>Nayi baat</button>
+    </div>
+    <div class="ks-log" data-ks-log aria-live="polite"></div>
+    <div class="ks-status" data-ks-status role="status" hidden></div>
+    <form class="ks-form" data-ks-form>
+      <button type="button" class="ks-mic" data-ks-mic aria-label="Bolkar poochein" aria-pressed="false">🎤</button>
+      <textarea data-ks-input rows="1" maxlength="600" aria-label="Apna sawaal likhein" placeholder="Apna sawaal likhein"></textarea>
+      <button class="btn btn-primary" data-ks-send>Bhejein</button>
+    </form>
+    <p class="ks-note">AI galat ho sakta hai. Dawa se pehle label padhein. Sawaal Google ke AI ko jaate hain, isliye phone, Aadhaar ya bank ki jaankari na likhein.</p>
+  </section>
+</div>
+<script src="{% static 'js/assistant.js' %}" defer></script>

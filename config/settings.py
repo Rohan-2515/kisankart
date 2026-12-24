@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'catalog',
     'orders',
     'diagnosis',
+    'assistant',
     'core',
 ]
 
@@ -152,3 +153,9 @@ GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 AI_CHECKER_MODELS = [m.strip() for m in os.environ.get(
     'AI_CHECKER_MODELS', 'gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash').split(',') if m.strip()]
 AI_CHECKER_DAILY_LIMIT = int(os.environ.get('AI_CHECKER_DAILY_LIMIT', '5'))  # photo checks per user in 24 hours
+
+# Farmer chatbot (assistant/bot.py). Uses the same key as the photo checker. Each free model has its own daily
+# quota, so these are lighter models than the photo checker's. They are tried in this order.
+CHATBOT_MODELS = [m.strip() for m in os.environ.get(
+    'CHATBOT_MODELS', 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',') if m.strip()]
+CHATBOT_DAILY_LIMIT = int(os.environ.get('CHATBOT_DAILY_LIMIT', '40'))  # questions per user in 24 hours

@@ -12,6 +12,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("fertilizers/", include("catalog.urls")),
     path("orders/", include("orders.urls")),
+    path("assistant/", include("assistant.urls")),
     path("disease-finder/", include("diagnosis.urls")),
     path("", include("core.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
