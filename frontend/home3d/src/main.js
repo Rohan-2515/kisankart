@@ -100,7 +100,7 @@ const mouse = { x: 0, y: 0, sx: 0, sy: 0, seen: 0 };
 addEventListener("pointermove", (e) => { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = -(e.clientY / innerHeight) * 2 + 1; mouse.seen = 1; }, { passive: true });
 document.addEventListener("pointerleave", () => { mouse.seen = 0; });
 
-let world = null;
+let world = null, drawable = false;
 function buildWorld() {
   renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = true;
   const small = Math.min(innerWidth, innerHeight) < 620 || matchMedia("(pointer: coarse)").matches, weak = (navigator.hardwareConcurrency || 8) <= 4;
@@ -236,7 +236,7 @@ function frame(now) {
   if (lenis) lenis.raf(now);
   T = storyTime();
   mouse.sx += (mouse.x - mouse.sx) * (1 - Math.exp(-dt * 2.5)); mouse.sy += (mouse.y - mouse.sy) * (1 - Math.exp(-dt * 2.5));
-  update(T, dt); if (!world) return;
+  update(T, dt); if (!world || !drawable) return;
   const t = calm ? REST[Math.min(Math.floor(T), LAST)] : T;
   if (calm && t === shownT && (T < 5 || T > 8)) return; shownT = t;
   draw(t, clock + 20, dt);
@@ -245,14 +245,27 @@ function frame(now) {
 }
 measure(); addEventListener("resize", resize); addEventListener("load", resize); document.fonts?.ready.then(measure);
 runCues(storyTime()); runArc(storyTime());
-function start() {
+const noPicture = (why) => { console.error("KisanKart 3D is off:", why); world = null; drawable = false; root.classList.add("nogl"); };
+let tries = 0;
+async function start() {
   if (renderer) {
-    try { buildWorld(); renderer.compile(world.scene, world.camera); draw(calm ? REST[0] : storyTime(), 20, 0.016); }
-    catch (e) { console.error(e); world = null; root.classList.add("nogl"); }
+    // a main shader the graphics driver refuses would leave a black page: show the pictures instead
+    const broken = []; renderer.debug.onShaderError = (gl, prog, vs, fs) => { broken.push(gl.getProgramInfoLog(prog) || gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || "shader"); };
+    try {
+      buildWorld();
+      // drivers can need many seconds here; not waiting for them in one go keeps the page usable
+      await renderer.compileAsync(world.scene, world.camera);
+      draw(calm ? REST[0] : storyTime(), 20, 0.016);
+      if (broken.length) noPicture(broken.join(" | "));
+      else drawable = true;
+    } catch (e) { noPicture(e); }
   }
-  root.classList.add("ready"); requestAnimationFrame((n) => { last = n; frame(n); });
+  root.classList.add("ready");
 }
-canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); world = null; root.classList.add("nogl"); });
+canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); noPicture("context lost"); });
+// the browser gave the graphics card back (low memory, sleep, driver restart): build the farm again
+canvas.addEventListener("webglcontextrestored", () => { if (tries++ < 3) { root.classList.remove("nogl"); start(); } });
+requestAnimationFrame((n) => { last = n; frame(n); });  // text and pictures follow the scroll while the 3D is still loading
 setTimeout(start, 30);
 
 // For checking single moments of the story: kisanHome3d.still(3.5)

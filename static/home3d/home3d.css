@@ -19,8 +19,16 @@ body{background:var(--night);color:var(--rice)}
 #k3d{position:relative;font-family:Anek,Inter,"Noto Sans Devanagari",sans-serif;font-size:19px;line-height:1.42;--pad:clamp(20px,4vw,56px)}
 #k3d a{color:inherit}
 #k3d-canvas{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
+#k3d-canvas{opacity:0;transition:opacity 1s}.ready #k3d-canvas{opacity:1}
+.poster{position:fixed;inset:0;height:100vh;height:100lvh;background:var(--night) url(../scenes/farmer.webp) 60% 50%/cover;transition:background-image .8s}
+[data-ch="1"] .poster{background-image:url(../scenes/water.webp)}
+[data-ch="2"] .poster{background-image:url(../scenes/tractor.webp)}
+[data-ch="3"] .poster{background-image:url(../scenes/fruit.webp)}
+[data-ch="4"] .poster,[data-ch="5"] .poster{background-image:url(../scenes/sick.webp)}
+[data-ch="6"] .poster,[data-ch="9"] .poster{background-image:url(../scenes/rows.webp)}
+[data-ch="7"] .poster{background-image:url(../scenes/aerial.webp)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.veil{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--night);transition:opacity 1.3s .15s,visibility 0s 1.5s;animation:veil-off 0s 12s forwards}
+.veil{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(9,20,14,.35);transition:opacity 1.3s .15s,visibility 0s 1.5s;animation:veil-off 0s 12s forwards}
 .ready .veil{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes veil-off{to{opacity:0;visibility:hidden}}
 .veil path{fill:none;stroke:var(--sun);stroke-width:3;stroke-linecap:round;stroke-dasharray:110;stroke-dashoffset:110;animation:grow 1.5s ease-out forwards}
@@ -164,7 +172,7 @@ body{background:var(--night);color:var(--rice)}
 .soundbtn[aria-pressed=true]{text-decoration:none;color:var(--sun)}
 
 .nogl #k3d-canvas{display:none}
-.nogl{background:linear-gradient(#33506e,#c98a5a 10%,#40562c 20%,#5a3420 34%,#7c1526 42%,#2a1512 50%,#0f1512 58%,#3a2013 68%,#5b3a22 80%,#5d1220)}
+.nogl .veil{display:none}
 
 @media (max-width:960px){
   .topbar .nav{background:rgba(11,18,16,.96);border:0;color:var(--rice)}
@@ -207,3 +215,9 @@ body{background:var(--night);color:var(--rice)}
   .copy>*,.copy span{transform:none!important}
 }
 #k3d .copy.mid .hi{color:var(--rice)}
+
+/* low windows, such as a small laptop with browser bars: keep the headline clear of the menu */
+@media (max-height:640px) and (min-width:821px){
+  #k3d h1{font-size:min(6.2vw,10.5vh)}#k3d h2{font-size:min(5vw,10vh)}
+  .copy{bottom:120px}#k3d .hi{margin-top:8px}#k3d .lead{margin-top:8px}
+}
