@@ -111,7 +111,7 @@ body{background:var(--night);color:var(--rice)}
 .pc .pimg{display:grid;aspect-ratio:1;background:#fff}
 .pc .tile{color:#1d6b45;font-size:21px;line-height:1.1;overflow-wrap:anywhere}
 .pc>*{transition:opacity .25s}
-.pc.back{pointer-events:none;background:#cdb68a}
+.pc.back{pointer-events:none;background:#f0dcae url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100' fill='none' stroke='%231d6b45' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M40 96C40 74 39 58 40 40M40 58C24 58 12 48 10 32c17 0 29 9 30 26zM40 44c0-17 11-28 30-30 0 18-12 30-30 30z'/%3E%3C/svg%3E") center/44% no-repeat}
 .pc.back>*{opacity:0}
 .pt{display:block;padding:11px 14px 9px;line-height:1.15}
 .pt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
