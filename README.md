@@ -49,7 +49,7 @@ flowchart LR
 
 1. The farmer uploads 1 to 3 photos and, if known, picks the crop.
 2. `diagnosis/ai_checker.py` shrinks the photos, removes location data and sends them to Google Gemini
-   (`gemini-4-hydrogen`, then `gemini-3.8-flash` if the first is busy or its free quota is used up) with the list of problems in our database.
+   (`gemini-4-hydrogen`, then `gemini-3.8-flash` and `gemini-3.6-flash` if it is busy or out of free quota) with the list of problems in our database.
 3. Gemini may only pick from that list, or say "healthy", "something else" or "can't tell".
    Answers that don't match our data are dropped.
 4. If Gemini is sure, the page shows step by step advice and products in 3 levels. If it is not sure, the

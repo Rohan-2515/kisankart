@@ -148,7 +148,7 @@ MESSAGE_TAGS = {message_constants.ERROR: 'error'}
 
 # AI photo checker (diagnosis/ai_checker.py)
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
-# Tried in this order. Both are on Gemini's free tier.
+# Tried in this order. All are on Gemini's free tier.
 AI_CHECKER_MODELS = [m.strip() for m in os.environ.get(
-    'AI_CHECKER_MODELS', 'gemini-4-hydrogen,gemini-3.8-flash').split(',') if m.strip()]
+    'AI_CHECKER_MODELS', 'gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash').split(',') if m.strip()]
 AI_CHECKER_DAILY_LIMIT = int(os.environ.get('AI_CHECKER_DAILY_LIMIT', '5'))  # photo checks per user in 24 hours
