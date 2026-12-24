@@ -6,7 +6,7 @@
     <h3>{{ product.name }}</h3>
     <div class="tags"><span class="pill{% if product.category.slug == 'fungicide' %} violet{% elif product.category.slug == 'bio' %} blue{% endif %}">{{ product.category.name }}</span></div>
     <span class="muted small">{{ product.pack_size }}</span>
-    <div style="margin-top:auto">
+    <div class="pfoot">
     {% if product.best_price %}
       <span class="price">₹{{ product.best_price|floatformat:0|intcomma }}</span> <small class="muted">{% if not product.real_shops %}demo price, {% endif %}from {{ product.shop_count }} shop{{ product.shop_count|pluralize }}</small>
     {% elif product.mrp %}

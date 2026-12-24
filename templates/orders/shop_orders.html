@@ -3,9 +3,9 @@
 {% block title %}Orders{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Orders</h1></div>
-<form method="get" class="filters" style="margin:0"><select name="status" onchange="this.form.submit()"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if current == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></div>
+<form method="get" class="filters" style="margin:0"><select name="status" aria-label="Status" onchange="this.form.submit()"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if current == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></div>
 <div class="card table-wrap">
-<table>
+<table class="stack">
   <thead><tr><th>Order</th><th>Farmer</th><th>Items</th><th>Total</th><th>Status</th><th>Next step</th></tr></thead>
   <tbody>
   {% for o in orders %}
@@ -15,13 +15,13 @@
     <td class="small">{% for i in o.items.all %}{{ i.quantity }} × {{ i.product.name }}<br>{% endfor %}</td>
     <td>₹{{ o.total|floatformat:0|intcomma }}</td>
     <td>{% include "includes/status.html" %}</td>
-    <td style="white-space:nowrap">
+    <td class="nowrap">
       {% if o.status == 'pending' %}
-        <form method="post" action="{% url 'orders:update_status' o.pk %}" style="display:inline">{% csrf_token %}<button name="status" value="confirmed" class="btn btn-sm btn-primary">Confirm</button> <button name="status" value="cancelled" class="btn btn-sm btn-danger">Reject</button></form>
+        <form method="post" action="{% url 'orders:update_status' o.pk %}" class="inline">{% csrf_token %}<button name="status" value="confirmed" class="btn btn-sm btn-primary">Confirm</button> <button name="status" value="cancelled" class="btn btn-sm btn-danger">Reject</button></form>
       {% elif o.status == 'confirmed' %}
-        <form method="post" action="{% url 'orders:update_status' o.pk %}" style="display:inline">{% csrf_token %}<button name="status" value="out" class="btn btn-sm btn-primary">Out for delivery</button></form>
+        <form method="post" action="{% url 'orders:update_status' o.pk %}" class="inline">{% csrf_token %}<button name="status" value="out" class="btn btn-sm btn-primary">Out for delivery</button></form>
       {% elif o.status == 'out' %}
-        <form method="post" action="{% url 'orders:update_status' o.pk %}" style="display:inline">{% csrf_token %}<button name="status" value="delivered" class="btn btn-sm btn-primary">Mark delivered</button></form>
+        <form method="post" action="{% url 'orders:update_status' o.pk %}" class="inline">{% csrf_token %}<button name="status" value="delivered" class="btn btn-sm btn-primary">Mark delivered</button></form>
       {% else %}<span class="muted small">Done</span>{% endif %}
     </td>
   </tr>

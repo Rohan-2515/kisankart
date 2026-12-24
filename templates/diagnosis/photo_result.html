@@ -20,9 +20,9 @@
     <p>{{ main.disease.description }}</p>
     {% if main.signs %}<p style="margin:0"><b>Kyun:</b> {{ main.signs }}</p>{% endif %}
   </div>
-  <div class="card-head" style="border-top:1px solid var(--line)"><h3>Ab kya karein</h3></div>
+  <div class="card-head mid"><h3>Ab kya karein</h3></div>
   <ol class="todo">{% for s in steps %}<li><b>{{ s.title }}</b><br>{{ s.text }}</li>{% endfor %}</ol>
-  <div class="card-head" style="border-top:1px solid var(--line)"><h3>Is bimari ke products</h3></div>
+  <div class="card-head mid"><h3>Is bimari ke products</h3></div>
   {% include "includes/rec_tiers.html" %}
 </div>
 {% elif candidates %}
@@ -34,8 +34,8 @@
     <span class="pill grey">{% if c.confidence == "low" %}Kam sambhavna{% else %}Ho sakta hai{% endif %}</span>
     <h3 style="margin-top:8px">{{ c.disease.name }} <span class="muted" style="font-weight:500">{{ c.disease.hindi_name }}</span></h3>
     {% if c.signs %}<p style="margin:0 0 8px">{{ c.signs }}</p>{% endif %}
-    <ul>{% for s in c.disease.symptoms.all %}<li>{{ s.text }} <span class="muted">({{ s.hindi_text }})</span></li>{% endfor %}</ul>
-    <a class="btn btn-sm" href="{% url 'diagnosis:disease' c.disease.slug %}">Nishaan milte hain, ilaaj dekhein</a>
+    <ul class="signs">{% for s in c.disease.symptoms.all %}<li>{{ s.text }}<span class="hi" lang="hi">{{ s.hindi_text }}</span></li>{% endfor %}</ul>
+    <a class="btn btn-dark" style="margin-top:16px" href="{% url 'diagnosis:disease' c.disease.slug %}">Nishaan milte hain, ilaaj dekhein</a>
   </div>
   {% endfor %}
 </div>

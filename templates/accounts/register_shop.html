@@ -1,7 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Register your fertilizer shop{% endblock %}
-{% block content %}
-<div class="card card-pad form-card form-wide">
+{% block footer %}{% endblock %}
+{% block body %}
+<main class="auth wide" id="content"><div class="auth-pic" style="--x:46%"><img src="{% static 'scenes/tractor.webp' %}" alt=""></div>
+<div class="auth-form"><div>
+  {% include "includes/messages.html" %}
   <h1>Register your fertilizer shop</h1>
   <p class="muted">The KisanKart admin checks your dealer licence before your shop appears to farmers.</p>
   <form method="post" novalidate>{% csrf_token %}
@@ -27,8 +31,9 @@
       {% include "includes/field.html" with f=shop_form.state %}
       {% include "includes/field.html" with f=shop_form.pincode %}
     </div>
-    <button class="btn btn-primary btn-lg">Register shop</button>
+    <button class="btn btn-primary btn-lg btn-block">Register shop</button>
   </form>
-  <p class="muted small" style="margin-top:16px">Already registered? <a href="{% url 'accounts:login_shop' %}">Shop login</a>.</p>
-</div>
+  <p class="muted" style="margin-top:16px">Already registered? <a href="{% url 'accounts:login_shop' %}">Shop login</a>.</p>
+</div></div>
+</main>
 {% endblock %}

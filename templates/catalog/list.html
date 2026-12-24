@@ -1,17 +1,21 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Branded fertilizers{% endblock %}
+{% block band %}
+<section class="band" style="--y:62%"><img src="{% static 'scenes/aerial.webp' %}" alt="" fetchpriority="high">
+  <div class="band-in"><h1>Branded fertilizers</h1>
+  <p>{{ total }} genuine product{{ total|pluralize }} from {% for b in brands %}{% if forloop.last and not forloop.first %} and {% elif not forloop.first %}, {% endif %}{{ b.name }}{% endfor %}.</p>
+  <div class="acts"><a class="btn btn-primary" href="{% url 'diagnosis:finder' %}">Not sure what to buy? Find crop disease</a></div></div></section>
+{% endblock %}
 {% block content %}
-<div class="page-head" style="margin-top:28px">
-  <div><h1>Branded fertilizers</h1><p class="muted">{{ total }} genuine product{{ total|pluralize }} from {% for b in brands %}{% if forloop.last and not forloop.first %} and {% elif not forloop.first %}, {% endif %}{{ b.name }}{% endfor %}</p></div>
-  <a class="btn btn-yellow" href="{% url 'diagnosis:finder' %}">Not sure what to buy? Find crop disease</a>
-</div>
 {% include "includes/demo_notice.html" %}
+<nav class="chips" aria-label="Categories"><a href="{% url 'catalog:list' %}" class="{% if not request.GET.category %}on{% endif %}">All</a>{% for c in categories %}<a href="?category={{ c.slug }}" class="{% if request.GET.category == c.slug %}on{% endif %}">{{ c.name }}</a>{% endfor %}</nav>
 <form class="filters" method="get">
-  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, grade (e.g. 10-26-26) or nutrient">
-  <select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if request.GET.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
-  <select name="brand"><option value="">All brands</option>{% for b in brands %}<option value="{{ b.slug }}" {% if request.GET.brand == b.slug %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
-  <input type="text" name="crop" value="{{ request.GET.crop }}" placeholder="Crop, e.g. cotton" style="width:160px">
-  <select name="sort"><option value="">Sort: brand</option><option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Lowest price</option><option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name</option></select>
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, grade (e.g. 10-26-26) or nutrient" aria-label="Search products">
+  {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+  <select name="brand" aria-label="Brand"><option value="">All brands</option>{% for b in brands %}<option value="{{ b.slug }}" {% if request.GET.brand == b.slug %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+  <input type="text" name="crop" value="{{ request.GET.crop }}" placeholder="Crop, e.g. cotton" aria-label="Crop">
+  <select name="sort" aria-label="Sort"><option value="">Sort: brand</option><option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Lowest price</option><option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name</option></select>
   <label class="check"><input type="checkbox" name="in_stock" value="1" {% if request.GET.in_stock %}checked{% endif %}> In stock</label>
   <button class="btn btn-primary">Apply</button>
 </form>
@@ -24,5 +28,4 @@
   {% if page.has_next %}<a class="btn btn-sm" href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
 </div>{% endif %}
 {% else %}<div class="card empty">No products match. <a href="{% url 'catalog:list' %}">Clear filters</a></div>{% endif %}
-<div style="height:40px"></div>
 {% endblock %}

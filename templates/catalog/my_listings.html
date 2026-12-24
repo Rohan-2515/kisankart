@@ -8,7 +8,7 @@
 </div>
 {% if not shop.is_approved %}<div class="notice" style="margin-bottom:16px">Your shop is waiting for admin approval. Farmers will see your products once it's approved.</div>{% endif %}
 <div class="card table-wrap">
-<table>
+<table class="stack">
   <thead><tr><th></th><th>Product</th><th>Category</th><th>Your price</th><th>Stock</th><th></th></tr></thead>
   <tbody>
   {% for l in listings %}
@@ -18,8 +18,8 @@
     <td class="small">{{ l.product.category.name }}</td>
     <td>₹{{ l.price|floatformat:0|intcomma }}{% if l.product.mrp and l.price > l.product.mrp %} <span class="pill red">Above MRP</span>{% endif %}</td>
     <td>{% if l.stock == 0 %}<span class="pill red">0</span>{% elif l.stock < 10 %}<span class="pill yellow">{{ l.stock }}</span>{% else %}{{ l.stock }}{% endif %}</td>
-    <td style="white-space:nowrap"><a class="btn btn-sm" href="{% url 'catalog:listing_edit' l.pk %}">Edit</a>
-      <form method="post" action="{% url 'catalog:listing_delete' l.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-sm btn-danger">Remove</button></form></td>
+    <td class="nowrap"><a class="btn btn-sm" href="{% url 'catalog:listing_edit' l.pk %}">Edit</a>
+      <form method="post" action="{% url 'catalog:listing_delete' l.pk %}" class="inline">{% csrf_token %}<button class="btn btn-sm btn-danger">Remove</button></form></td>
   </tr>
   {% empty %}<tr><td colspan="6" class="empty">No products yet. Add the branded products you sell.</td></tr>{% endfor %}
   </tbody>

@@ -5,7 +5,7 @@
 <div class="page-head"><div><h1>Products</h1><p class="muted">{{ products|length }} branded products. Add or edit them in the database admin.</p></div>
 <div style="display:flex;gap:8px"><form class="filters" style="margin:0"><select name="category" onchange="this.form.submit()"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if cat == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></form>
 <a class="btn btn-primary" href="{% url 'admin:catalog_product_add' %}">+ Add product</a></div></div>
-<div class="card table-wrap"><table>
+<div class="card table-wrap"><table class="stack">
   <thead><tr><th></th><th>Product</th><th>Brand</th><th>Category</th><th>Pack</th><th>MRP</th><th>Shops</th><th></th></tr></thead><tbody>
   {% for p in products %}<tr>
     <td>{% if p.photo %}<img class="thumb" src="{{ p.photo }}" alt="" referrerpolicy="no-referrer" loading="lazy">{% endif %}</td>

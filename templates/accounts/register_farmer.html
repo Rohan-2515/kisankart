@@ -1,7 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Farmer registration{% endblock %}
-{% block content %}
-<div class="card card-pad form-card form-wide">
+{% block footer %}{% endblock %}
+{% block body %}
+<main class="auth wide" id="content"><div class="auth-pic" style="--x:58%"><img src="{% static 'scenes/farmer.webp' %}" alt=""></div>
+<div class="auth-form"><div>
+  {% include "includes/messages.html" %}
   <h1>Create a farmer account</h1>
   <p class="muted">Free. Use it to order fertilizer and keep a record of your crop checks.</p>
   <form method="post" novalidate>{% csrf_token %}
@@ -17,8 +21,9 @@
       {% include "includes/field.html" with f=form.password1 %}
       {% include "includes/field.html" with f=form.password2 %}
     </div>
-    <button class="btn btn-primary btn-lg">Create account</button>
+    <button class="btn btn-primary btn-lg btn-block">Create account</button>
   </form>
-  <p class="muted small" style="margin-top:16px">Already registered? <a href="{% url 'accounts:login_farmer' %}">Log in</a>. Own a shop? <a href="{% url 'accounts:register_shop' %}">Register your shop</a>.</p>
-</div>
+  <p class="muted" style="margin-top:16px">Already registered? <a href="{% url 'accounts:login_farmer' %}">Log in</a>. Own a shop? <a href="{% url 'accounts:register_shop' %}">Register your shop</a>.</p>
+</div></div>
+</main>
 {% endblock %}

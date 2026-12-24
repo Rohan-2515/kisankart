@@ -1,40 +1,43 @@
 {% extends "base.html" %}
 {% block body %}
 <div class="app">
-  <aside class="sidebar{% if user.is_site_admin %} admin{% endif %}">
+  <aside class="sidebar">
+    <div class="side-in">
     <div class="me"><b>{{ user }}</b><span>{% if user.is_site_admin %}Administrator{% elif user.is_shopkeeper %}{{ user.shop.name|default:"Fertilizer shop" }}{% else %}Farmer{% endif %}</span></div>
     {% with s=request.resolver_match.view_name %}
     {% if user.is_site_admin %}
-      <a href="{% url 'core:admin_dashboard' %}" class="{% if s == 'core:admin_dashboard' %}active{% endif %}">Overview</a>
+      <a href="{% url 'core:admin_dashboard' %}" class="{% if s == 'core:admin_dashboard' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Overview</a>
       <div class="group">People</div>
-      <a href="{% url 'core:admin_shops' %}" class="{% if s == 'core:admin_shops' %}active{% endif %}">Fertilizer shops</a>
-      <a href="{% url 'core:admin_farmers' %}" class="{% if s == 'core:admin_farmers' %}active{% endif %}">Farmers</a>
+      <a href="{% url 'core:admin_shops' %}" class="{% if s == 'core:admin_shops' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Fertilizer shops</a>
+      <a href="{% url 'core:admin_farmers' %}" class="{% if s == 'core:admin_farmers' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Farmers</a>
       <div class="group">Marketplace</div>
-      <a href="{% url 'core:admin_products' %}" class="{% if s == 'core:admin_products' %}active{% endif %}">Products</a>
-      <a href="{% url 'core:admin_orders' %}" class="{% if s == 'core:admin_orders' %}active{% endif %}">Orders</a>
-      <a href="{% url 'core:admin_diseases' %}" class="{% if s == 'core:admin_diseases' %}active{% endif %}">Crop diseases</a>
+      <a href="{% url 'core:admin_products' %}" class="{% if s == 'core:admin_products' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Products</a>
+      <a href="{% url 'core:admin_orders' %}" class="{% if s == 'core:admin_orders' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Orders</a>
+      <a href="{% url 'core:admin_diseases' %}" class="{% if s == 'core:admin_diseases' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg>Crop diseases</a>
       <div class="group">Database</div>
-      <a href="{% url 'admin:index' %}">Django admin ↗</a>
+      <a href="{% url 'admin:index' %}"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>Django admin ↗</a>
     {% elif user.is_shopkeeper %}
-      <a href="{% url 'core:shop_dashboard' %}" class="{% if s == 'core:shop_dashboard' %}active{% endif %}">Dashboard</a>
-      <a href="{% url 'catalog:my_listings' %}" class="{% if s == 'catalog:my_listings' or s == 'catalog:listing_add' or s == 'catalog:listing_edit' %}active{% endif %}">My stock &amp; prices</a>
-      <a href="{% url 'orders:shop_orders' %}" class="{% if s == 'orders:shop_orders' %}active{% endif %}">Orders</a>
-      <a href="{% url 'catalog:list' %}">Browse catalog</a>
+      <a href="{% url 'core:shop_dashboard' %}" class="{% if s == 'core:shop_dashboard' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
+      <a href="{% url 'catalog:my_listings' %}" class="{% if s == 'catalog:my_listings' or s == 'catalog:listing_add' or s == 'catalog:listing_edit' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>My stock &amp; prices</a>
+      <a href="{% url 'orders:shop_orders' %}" class="{% if s == 'orders:shop_orders' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Orders</a>
+      <a href="{% url 'catalog:list' %}"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Browse catalog</a>
     {% else %}
-      <a href="{% url 'core:farmer_dashboard' %}" class="{% if s == 'core:farmer_dashboard' %}active{% endif %}">Dashboard</a>
-      <a href="{% url 'diagnosis:finder' %}" class="{% if s == 'diagnosis:finder' %}active{% endif %}">Find crop disease</a>
-      <a href="{% url 'diagnosis:photo_check' %}" class="{% if s == 'diagnosis:photo_check' or s == 'diagnosis:photo_result' %}active{% endif %}">AI photo check</a>
-      <a href="{% url 'catalog:list' %}" class="{% if s == 'catalog:list' %}active{% endif %}">Browse fertilizers</a>
-      <a href="{% url 'orders:cart' %}" class="{% if s == 'orders:cart' %}active{% endif %}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
-      <a href="{% url 'orders:my_orders' %}" class="{% if s == 'orders:my_orders' %}active{% endif %}">My orders</a>
-      <a href="{% url 'accounts:profile' %}" class="{% if s == 'accounts:profile' %}active{% endif %}">My profile</a>
+      <a href="{% url 'core:farmer_dashboard' %}" class="{% if s == 'core:farmer_dashboard' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
+      <a href="{% url 'diagnosis:photo_check' %}" class="{% if s == 'diagnosis:photo_check' or s == 'diagnosis:photo_result' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>AI disease finder</a>
+      <a href="{% url 'diagnosis:finder' %}" class="{% if s == 'diagnosis:finder' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg>Find by symptoms</a>
+      <a href="{% url 'catalog:list' %}" class="{% if s == 'catalog:list' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Browse fertilizers</a>
+      <a href="{% url 'orders:cart' %}" class="{% if s == 'orders:cart' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg>Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+      <a href="{% url 'orders:my_orders' %}" class="{% if s == 'orders:my_orders' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>My orders</a>
+      <a href="{% url 'accounts:profile' %}" class="{% if s == 'accounts:profile' %}active{% endif %}"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>My profile</a>
     {% endif %}
     {% endwith %}
+    </div>
   </aside>
-  <section class="main">
+  <main class="main" id="content">
+    {% block band %}{% endblock %}
     {% include "includes/messages.html" %}
     {% block content %}{% endblock %}
-  </section>
+  </main>
 </div>
 {% endblock %}
 {% block footer %}{% endblock %}

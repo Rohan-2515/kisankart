@@ -1,33 +1,37 @@
 {% extends user.is_authenticated|yesno:"app_base.html,base.html" %}
+{% load static %}
 {% block title %}Crop disease finder{% endblock %}
+{% block band %}
+<section class="band" style="--y:48%"><img src="{% static 'scenes/sick.webp' %}" alt="" fetchpriority="high">
+  <div class="band-in"><h1>Crop disease finder</h1><p class="hi" lang="hi">फसल रोग पहचान</p>
+  <p>Send a photo and let the AI look, or pick your crop below and tick what you see. Either way you get the right branded product with its dose.</p>
+  <div class="acts"><a class="btn btn-primary btn-lg" href="{% url 'diagnosis:photo_check' %}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Check with a photo (AI)</a><a class="btn btn-lg" href="{% url 'diagnosis:library' %}">Disease library</a></div></div></section>
+{% endblock %}
 {% block content %}
-<div class="page-head" style="{% if not user.is_authenticated %}margin-top:28px{% endif %}">
-  <div><h1>Crop disease finder <span class="muted" style="font-weight:600">· फसल रोग पहचान</span></h1>
-  <p class="muted">Pick your crop, tick what you see, and get the right branded product with dose.</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-yellow" href="{% url 'diagnosis:photo_check' %}">📷 AI photo check</a><a class="btn" href="{% url 'diagnosis:library' %}">Disease library</a></div>
-</div>
-<div class="steps"><span class="{% if not crop %}on{% endif %}">1. Crop</span><span class="{% if crop and not results %}on{% endif %}">2. Symptoms</span><span class="{% if results is not None %}on{% endif %}">3. Treatment</span></div>
+<ol class="steps"><li class="{% if crop %}ok{% else %}on{% endif %}"><i>1</i>Crop</li><li class="{% if results is not None %}ok{% elif crop %}on{% endif %}"><i>2</i>Symptoms</li><li class="{% if results is not None %}on{% endif %}"><i>3</i>Treatment</li></ol>
 
 {% if not crop %}
+  <h2>Which crop is it?</h2>
   <div class="crop-grid">
   {% for c in crops %}<a class="crop" href="?crop={{ c.slug }}"><span class="emoji">{{ c.emoji }}</span>{{ c.name }}<span class="hi">{{ c.hindi_name }}</span></a>{% endfor %}
   </div>
 {% else %}
   <div class="card card-pad" style="margin-bottom:24px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <h2 style="margin:0">{{ crop.emoji }} {{ crop.name }} <span class="muted" style="font-weight:500">{{ crop.hindi_name }}</span></h2>
+    <div class="crop-now">
+      <h2>{{ crop.emoji }} {{ crop.name }} <span class="muted" style="font-weight:500">{{ crop.hindi_name }}</span></h2>
       <a class="btn btn-sm" href="{% url 'diagnosis:finder' %}">Change crop</a>
     </div>
     <p class="muted">Tick every sign you can see on the plants. More signs give a better match.</p>
     <form method="get" action="#results">
       <input type="hidden" name="crop" value="{{ crop.slug }}">
-      <div class="symptoms">
-      {% for s in symptoms %}
-        <label class="symptom"><input type="checkbox" name="s" value="{{ s.pk }}" {% if s.pk in selected %}checked{% endif %}>
-          <span><span class="part">{{ s.plant_part }}</span><br>{{ s.text }}<span class="hi">{{ s.hindi_text }}</span></span></label>
-      {% endfor %}
+      {% regroup symptoms by plant_part as parts %}
+      {% for p in parts %}
+      <h3 class="part">{{ p.grouper }}</h3>
+      <div class="symptoms">{% for s in p.list %}
+        <label class="symptom"><input type="checkbox" name="s" value="{{ s.pk }}" {% if s.pk in selected %}checked{% endif %}><span>{{ s.text }}<span class="hi" lang="hi">{{ s.hindi_text }}</span></span></label>{% endfor %}
       </div>
-      <button class="btn btn-primary btn-lg" style="margin-top:18px">Find the problem</button>
+      {% endfor %}
+      <div class="find-bar"><button class="btn btn-primary btn-lg">Find the problem</button></div>
     </form>
   </div>
 
@@ -36,16 +40,16 @@
     <h2>Most likely problems</h2>
     {% for r in results %}
     <div class="card result">
-      <div class="card-pad" style="display:grid;grid-template-columns:1fr 140px;gap:20px">
+      <div class="result-top">
         <div>
           <span class="pill{% if r.disease.cause == 'fungal' %} violet{% else %} yellow{% endif %}">{{ r.disease.get_cause_display }}</span>
-          <h3 style="margin-top:8px;font-size:22px">{{ r.disease.name }} <span class="muted" style="font-weight:500">{{ r.disease.hindi_name }}</span></h3>
+          <h3>{{ r.disease.name }} <span class="muted" style="font-weight:500">{{ r.disease.hindi_name }}</span></h3>
           <p style="margin:0">{{ r.disease.description }}</p>
           <p class="small muted" style="margin:8px 0 0"><b>Cause:</b> {{ r.disease.pathogen }} · <b>Prevention:</b> {{ r.disease.prevention }}</p>
         </div>
-        <div style="text-align:right"><div class="match">{{ r.score }}%</div><div class="muted small">match · {{ r.matched }} of {{ r.total }} signs</div><div class="meter"><i style="width:{{ r.score }}%"></i></div></div>
+        <div class="right"><div class="match">{{ r.score }}%</div><div class="muted small">match · {{ r.matched }} of {{ r.total }} signs</div><div class="meter"><i style="width:{{ r.score }}%"></i></div></div>
       </div>
-      <div class="card-head" style="border-top:1px solid var(--line)"><h3>Recommended branded products</h3></div>
+      <div class="card-head mid"><h3>Recommended branded products</h3></div>
       {% include "includes/rec_tiers.html" with recs=r.recs %}
     </div>
     {% empty %}

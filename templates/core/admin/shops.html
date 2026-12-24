@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Fertilizer shops</h1><p class="muted">Check the dealer licence before approving.</p></div>
 <div class="portal-switch" style="margin:0"><a href="?" class="{% if not state %}on{% endif %}">All</a><a href="?state=pending" class="{% if state == 'pending' %}on{% endif %}">Pending</a><a href="?state=approved" class="{% if state == 'approved' %}on{% endif %}">Approved</a></div></div>
-<div class="card table-wrap"><table>
+<div class="card table-wrap"><table class="stack">
   <thead><tr><th>Shop</th><th>Owner</th><th>Licence / GSTIN</th><th>Location</th><th>Products</th><th>Orders</th><th>Status</th><th></th></tr></thead><tbody>
   {% for s in shops %}<tr>
     <td><b>{{ s.name }}</b><div class="muted small">Joined {{ s.created_at|date:"d M Y" }}</div></td>

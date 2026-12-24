@@ -1,14 +1,14 @@
 {% load humanize %}
 <div class="rec">
-  <a href="{{ r.product.get_absolute_url }}" class="rec-img">{% include "includes/product_img.html" with product=r.product %}</a>
+  <a href="{{ r.product.get_absolute_url }}" class="rec-img" tabindex="-1" aria-hidden="true">{% include "includes/product_img.html" with product=r.product %}</a>
   <div>
-    <div><span class="rank">{{ forloop.counter }}</span><a href="{{ r.product.get_absolute_url }}"><b>{{ r.product.brand.name }} {{ r.product.name }}</b></a> <span class="pill{% if r.product.category.slug == 'fungicide' %} violet{% endif %}">{{ r.product.category.name }}</span></div>
-    <div class="dose" style="margin-top:4px"><b>{{ r.method }}:</b> {{ r.dose }}</div>
+    <div class="rec-name"><a href="{{ r.product.get_absolute_url }}">{{ r.product.brand.name }} {{ r.product.name }}</a> <span class="pill{% if r.product.category.slug == 'fungicide' %} violet{% endif %}">{{ r.product.category.name }}</span></div>
+    <div class="dose"><b>{{ r.method }}:</b> {{ r.dose }}</div>
     <div class="muted small">{{ r.product.composition }}</div>
   </div>
-  <div class="act" style="text-align:right">
+  <div class="act">
     {% if r.best_price %}<div class="price">₹{{ r.best_price|floatformat:0|intcomma }}</div><div class="muted small">{{ r.shop_count }} shop{{ r.shop_count|pluralize }} in stock{% if not r.real_shops %}<br>demo price{% endif %}</div>
     {% else %}<div class="muted small">Not in stock yet</div>{% endif %}
-    <a class="btn btn-sm btn-primary" style="margin-top:6px" href="{{ r.product.get_absolute_url }}">View &amp; buy</a>
+    <a class="btn btn-sm btn-dark" href="{{ r.product.get_absolute_url }}">View &amp; buy</a>
   </div>
 </div>

@@ -1,11 +1,14 @@
 {% extends "app_base.html" %}
-{% block title %}AI photo check{% endblock %}
+{% load static %}
+{% block title %}AI disease finder{% endblock %}
+{% block band %}
+<section class="band" style="--y:40%"><img src="{% static 'scenes/fruit.webp' %}" alt="" fetchpriority="high">
+  <div class="band-in"><h1>AI disease finder</h1><p class="hi" lang="hi">फोटो से रोग पहचान</p>
+  <p>Patte ya fal ki photo daalein. AI batayega konsi bimari lagti hai aur kya karna chahiye.</p>
+  <div class="acts"><a class="btn" href="{% url 'diagnosis:finder' %}">Bina photo ke check karein</a></div></div></section>
+{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>AI photo check <span class="muted" style="font-weight:600">· फोटो से रोग पहचान</span></h1>
-<p class="muted">Patte ya fal ki photo daalein. AI batayega konsi bimari lagti hai aur kya karna chahiye.</p></div>
-<a class="btn" href="{% url 'diagnosis:finder' %}">Bina photo ke check karein</a></div>
-
-{% if not configured %}<p class="msg warning">AI photo checker abhi chalu nahi hai: API key set nahi hui. Setup README mein likha hai.</p>{% endif %}
+{% if not configured %}<p class="msg warning">AI disease finder abhi chalu nahi hai: API key set nahi hui. Setup README mein likha hai.</p>{% endif %}
 
 <div class="card card-pad" style="margin-bottom:24px">
   <form method="post" enctype="multipart/form-data" data-photo-form>
@@ -13,7 +16,7 @@
     {{ form.non_field_errors }}
     <div class="field">
       <label for="id_photos">1. Photo chunein (1 se 3)</label>
-      <input type="file" name="photos" id="id_photos" accept="image/jpeg,image/png,image/webp" multiple required>
+      <div class="drop"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>Photo daalein ya kheenchein</b><span class="muted" data-photo-count>JPG, PNG ya WebP</span><input type="file" name="photos" id="id_photos" accept="image/jpeg,image/png,image/webp" multiple required></div>
       <div class="help">Sabse achha: ek photo bimar hisse ki paas se, ek patte ke neeche ki, aur ek poore paudhe ki.</div>
       {{ form.photos.errors }}
       <div class="photo-row" data-photo-preview></div>
@@ -25,7 +28,7 @@
       {{ form.crop.errors }}
     </div>
     <button class="btn btn-primary btn-lg" {% if not configured or not left %}disabled{% endif %}>Bimari check karein</button>
-    <span class="muted small" style="margin-left:10px">Aaj {{ left }} check baaki</span>
+    <span class="muted">&nbsp; Aaj {{ left }} check baaki</span>
     <p class="muted" data-photo-wait hidden style="margin:14px 0 0">AI photo dekh raha hai. Ek minute tak lag sakta hai, page band na karein.</p>
   </form>
 </div>

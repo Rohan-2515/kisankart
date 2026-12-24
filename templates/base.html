@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}KisanKart{% endblock %} · KisanKart</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
 <link rel="stylesheet" href="{% static 'css/assistant.css' %}">
 <script src="{% static 'js/site.js' %}"></script>
@@ -14,17 +12,20 @@
 <meta name="referrer" content="no-referrer-when-downgrade">
 </head>
 <body>
+{% include "includes/icons.html" %}
+<a class="skip" href="#content">Skip to content</a>
 <header class="topbar">
   <div class="container">
     <a class="brand" href="{% url 'core:home' %}">
       <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 21V11" stroke="#f2c230" stroke-width="2.6" stroke-linecap="round"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3.5-2.6-5.4-6-5.4 0 3.5 2.6 5.4 6 5.4z" fill="#f2c230"/></svg></span>
       KisanKart
     </a>
-    <button class="btn btn-sm menu-toggle" data-menu aria-label="Menu">Menu</button>
-    <nav class="nav">
-      <a href="{% url 'catalog:list' %}">Fertilizers</a>
-      <a href="{% url 'diagnosis:finder' %}">Disease finder</a>
-      <a href="{% url 'diagnosis:photo_check' %}">AI photo check</a>
+    <button class="btn btn-sm menu-toggle" data-menu aria-label="Menu" aria-expanded="false">Menu</button>
+    {% with s=request.resolver_match.view_name %}
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'catalog:list' %}"{% if s == 'catalog:list' %} aria-current="page"{% endif %}>Fertilizers</a>
+      <a href="{% url 'diagnosis:photo_check' %}"{% if s == 'diagnosis:photo_check' %} aria-current="page"{% endif %}>AI disease finder</a>
+      <a href="{% url 'diagnosis:finder' %}"{% if s == 'diagnosis:finder' %} aria-current="page"{% endif %}>Find by symptoms</a>
       {% if user.is_authenticated %}
         {% if user.is_farmer %}<a href="{% url 'orders:cart' %}">Cart{% if cart_count %}<span class="badge-count">{{ cart_count }}</span>{% endif %}</a>{% endif %}
         <a href="{% url 'core:dashboard' %}">Dashboard</a>
@@ -34,19 +35,25 @@
         <a href="{% url 'accounts:login_farmer' %}" class="btn btn-sm">Log in</a>
         <a href="{% url 'accounts:register_farmer' %}" class="btn btn-sm btn-primary">Register</a>
       {% endif %}
-    </nav>
+    </nav>{% endwith %}
   </div>
 </header>
 {% block body %}
-<main class="container">
+{% block band %}{% endblock %}
+<main class="container" id="content">
   {% include "includes/messages.html" %}
   {% block content %}{% endblock %}
 </main>
 {% endblock %}
 {% block footer %}
 <footer class="footer"><div class="container">
-  <span>© KisanKart. Find the crop problem, then the right branded product.</span>
-  <span>Product photos are shown from each manufacturer's official website. Always read the label before use. <a href="{% url 'core:about' %}">About and privacy</a></span>
+  <div class="foot-grid">
+    <div><b>KisanKart</b><p>Find the crop problem, then the right branded product.</p></div>
+    <div><b>For farmers</b><a href="{% url 'diagnosis:photo_check' %}">AI disease finder</a><a href="{% url 'diagnosis:finder' %}">Find by symptoms</a><a href="{% url 'diagnosis:library' %}">Disease library</a><a href="{% url 'catalog:list' %}">Fertilizers</a></div>
+    <div><b>For shops</b><a href="{% url 'accounts:register_shop' %}">Register your shop</a><a href="{% url 'accounts:login_shop' %}">Shop login</a></div>
+    <div><b>Kisan Call Centre</b><a class="tel" href="tel:18001801551">1800-180-1551</a><p>Free government advice for farmers.</p></div>
+  </div>
+  <div class="foot-note">© KisanKart. Product photos are shown from each manufacturer's official website. Always read the label before use. <a href="{% url 'core:about' %}">About and privacy</a></div>
 </div></footer>
 {% endblock %}
 {% include "includes/assistant.html" %}

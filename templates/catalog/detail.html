@@ -2,20 +2,20 @@
 {% load humanize %}
 {% block title %}{{ product }}{% endblock %}
 {% block content %}
-<p class="small" style="margin-top:24px"><a href="{% url 'catalog:list' %}">Fertilizers</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></p>
+<p class="crumb"><a href="{% url 'catalog:list' %}">Fertilizers</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></p>
 {% include "includes/demo_notice.html" %}
 <div class="detail">
-  <div>
+  <div class="detail-pic">
     {% include "includes/product_img.html" %}
     {% if product.image_url and not product.image %}
     <p class="source-note">Photo shown from <a href="{{ product.official_url|default:product.brand.website }}" target="_blank" rel="noopener">{{ product.brand.manufacturer }}'s official website</a>. KisanKart links to it and does not host a copy.</p>
     {% endif %}
   </div>
   <div>
-    <span class="brand-name muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">{{ product.brand.name }}</span>
+    <span class="brand-name">{{ product.brand.name }}</span>
     <h1>{{ product.name }}</h1>
     <div class="tags"><span class="pill">{{ product.category.name }}</span>{% if product.grade %}<span class="pill yellow">{{ product.grade }}</span>{% endif %}</div>
-    <p style="font-size:17px">{{ product.description }}</p>
+    <p class="lead">{{ product.description }}</p>
     <dl class="spec">
       {% if product.composition %}<dt>Composition</dt><dd>{{ product.composition }}</dd>{% endif %}
       {% if product.pack_size %}<dt>Pack size</dt><dd>{{ product.pack_size }}</dd>{% endif %}
@@ -25,7 +25,7 @@
       <dt>Manufacturer</dt><dd>{{ product.brand.manufacturer }}{% if product.official_url %} · <a href="{{ product.official_url }}" target="_blank" rel="noopener">Official product page ↗</a>{% endif %}</dd>
     </dl>
 
-    <div class="card" style="margin-top:20px">
+    <div class="card">
       <div class="card-head"><h3>Buy from a shop</h3><span class="muted small">{{ listings|length }} shop{{ listings|length|pluralize }}</span></div>
       {% for l in listings %}
       <div class="offer">
@@ -57,8 +57,7 @@
   </div>
 </div>
 {% if related %}
-<h2 style="margin-top:40px">More in {{ product.category.name }}</h2>
+<h2 class="gap">More in {{ product.category.name }}</h2>
 <div class="products">{% for product in related %}{% include "includes/product_card.html" %}{% endfor %}</div>
 {% endif %}
-<div style="height:40px"></div>
 {% endblock %}

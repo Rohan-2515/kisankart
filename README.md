@@ -10,7 +10,7 @@ A Django website where farmers find out what is wrong with their crop and buy th
 | Home page (2 scroll sections: hero + portal picker) | `/` |
 | Branded product catalog with official product photos | `/fertilizers/` |
 | Crop disease finder (22 crops incl. 10 fruits, 79 diseases and deficiencies) | `/disease-finder/` |
-| AI photo check: photo of a leaf or fruit, get the problem and what to do (login needed) | `/disease-finder/photo/` |
+| AI disease finder: photo of a leaf or fruit, get the problem and what to do (login needed) | `/disease-finder/photo/` |
 | Disease library | `/disease-finder/library/` |
 | Farmer registration and login | `/accounts/register/farmer/`, `/accounts/login/farmer/` |
 | Fertilizer shop registration (with dealer licence) and login | `/accounts/register/shop/`, `/accounts/login/shop/` |
@@ -45,7 +45,7 @@ flowchart LR
    from several shops becomes one order per shop.
 5. Follows the order, and can cancel it while it is still pending. Cancelling puts the stock back.
 
-### AI photo check
+### AI disease finder
 
 1. The farmer uploads 1 to 3 photos and, if known, picks the crop.
 2. `diagnosis/ai_checker.py` shrinks the photos, removes location data and sends them to Google Gemini
@@ -124,7 +124,7 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000
 
-### Turn on the AI photo check and chatbot
+### Turn on the AI disease finder and chatbot
 
 The rest of the site works without this.
 
@@ -219,6 +219,11 @@ python manage.py test tests     # the AI is faked, so tests cost nothing
 
 Set `DJANGO_SECRET_KEY` to a private value and `DJANGO_DEBUG=0`, limit `ALLOWED_HOSTS`
 in `config/settings.py` to your domain, and load data with `--no-demo`.
+
+## Design of the other pages
+
+All other pages share `static/css/site.css` (colours, buttons, cards, tables that turn into cards on a phone). The header pictures in
+`static/scenes/` are renders of the 3D farm on the home page, so no outside photos are used. Icons are in `templates/includes/icons.html`.
 
 ## 3D home page
 

@@ -40,7 +40,7 @@ LANGUAGE_NAMES = {
 }
 SPEECH = {"hinglish": "hi-IN", "hi": "hi-IN", "mr": "mr-IN", "en": "en-IN"}
 PAGES = {
-    "photo_check": ("📷 AI photo check", "diagnosis:photo_check"),
+    "photo_check": ("📷 AI disease finder", "diagnosis:photo_check"),
     "disease_finder": ("Disease finder", "diagnosis:finder"),
     "products": ("Fertilizers", "catalog:list"),
     "cart": ("Cart", "orders:cart"),

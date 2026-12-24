@@ -1,7 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ portal.title }}{% endblock %}
-{% block content %}
-<div class="card card-pad form-card">
+{% block footer %}{% endblock %}
+{% block body %}
+<main class="auth" id="content">{% if portal.who == 'farmer' %}<div class="auth-pic" style="--x:58%"><img src="{% static 'scenes/farmer.webp' %}" alt=""></div>{% elif portal.who == 'shop' %}<div class="auth-pic" style="--x:48%"><img src="{% static 'scenes/tractor.webp' %}" alt=""></div>{% else %}<div class="auth-pic" style="--x:55%"><img src="{% static 'scenes/aerial.webp' %}" alt=""></div>{% endif %}
+<div class="auth-form"><div>
+  {% include "includes/messages.html" %}
   <div class="portal-switch">
     <a href="{% url 'accounts:login_farmer' %}" class="{% if portal.who == 'farmer' %}on{% endif %}">Farmer</a>
     <a href="{% url 'accounts:login_shop' %}" class="{% if portal.who == 'shop' %}on{% endif %}">Fertilizer shop</a>
@@ -16,6 +20,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn btn-primary btn-block btn-lg">Log in</button>
   </form>
-  {% if portal.register %}<p class="muted small" style="margin-top:16px">No account yet? <a href="{% url portal.register %}">Register here</a>.</p>{% endif %}
-</div>
+  {% if portal.register %}<p class="muted" style="margin-top:16px">No account yet? <a href="{% url portal.register %}">Register here</a>.</p>{% endif %}
+</div></div>
+</main>
 {% endblock %}

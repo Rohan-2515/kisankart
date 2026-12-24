@@ -1,15 +1,21 @@
 {% extends user.is_authenticated|yesno:"app_base.html,base.html" %}
+{% load static %}
 {% block title %}Crop disease library{% endblock %}
+{% block band %}
+<section class="band" style="--y:40%"><img src="{% static 'scenes/fruit.webp' %}" alt="" fetchpriority="high">
+  <div class="band-in"><h1>Crop disease library</h1><p class="hi" lang="hi">फसल के रोग और इलाज</p>
+  <p>Every problem the finder knows, with the branded products that treat it.</p>
+  <div class="acts"><a class="btn btn-primary" href="{% url 'diagnosis:finder' %}">Open the finder</a><a class="btn" href="{% url 'diagnosis:photo_check' %}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>AI disease finder</a></div></div></section>
+{% endblock %}
 {% block content %}
-<div class="page-head" style="{% if not user.is_authenticated %}margin-top:28px{% endif %}"><div><h1>Crop disease library</h1><p class="muted">Every problem the finder knows, with the branded products that treat it.</p></div>
-<a class="btn btn-primary" href="{% url 'diagnosis:finder' %}">Open the finder</a></div>
+<input type="search" class="lib-search" data-filter=".lib" placeholder="Search a crop or a disease" aria-label="Search a crop or a disease">
 <div class="grid g3">
 {% for c in crops %}
-  <div class="card card-pad">
-    <h3>{{ c.emoji }} {{ c.name }} <span class="muted" style="font-weight:500">{{ c.hindi_name }}</span></h3>
-    {% for d in c.diseases.all %}<div style="padding:5px 0"><a href="{% url 'diagnosis:disease' d.slug %}">{{ d.name }}</a> <span class="pill{% if d.cause == 'fungal' %} violet{% else %} yellow{% endif %}" style="font-size:11px">{{ d.get_cause_display }}</span></div>{% endfor %}
+  <div class="card card-pad lib">
+    <h3><span class="emoji">{{ c.emoji }}</span><span>{{ c.name }}</span><span class="muted" lang="hi">{{ c.hindi_name }}</span></h3>
+    {% for d in c.diseases.all %}<a href="{% url 'diagnosis:disease' d.slug %}">{{ d.name }}<span class="pill{% if d.cause == 'fungal' %} violet{% else %} yellow{% endif %}">{{ d.get_cause_display }}</span></a>{% endfor %}
   </div>
 {% endfor %}
 </div>
-<div style="height:40px"></div>
+<p class="card empty" data-filter-none hidden>Nothing found. Try another spelling, or <a href="{% url 'diagnosis:finder' %}">search by symptoms</a>.</p>
 {% endblock %}

@@ -1,9 +1,14 @@
 {% extends "app_base.html" %}
+{% load static %}
 {% load humanize %}
 {% block title %}Shop dashboard{% endblock %}
+{% block band %}
+<section class="band" style="--y:52%"><img src="{% static 'scenes/tractor.webp' %}" alt="" fetchpriority="high">
+  <div class="band-in"><h1>{{ shop.name }}</h1>
+  <p>{{ shop.address }}, {{ shop.district }} · Licence {{ shop.licence_no }}</p>
+  <div class="acts">{% if shop.is_approved %}<span class="pill">Verified shop</span>{% else %}<span class="pill yellow">Waiting for approval</span>{% endif %}<a class="btn btn-primary" href="{% url 'catalog:listing_add' %}">+ Add product</a></div></div></section>
+{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{{ shop.name }}</h1><p class="muted">{{ shop.address }}, {{ shop.district }} · Licence {{ shop.licence_no }}</p></div>
-{% if shop.is_approved %}<span class="pill">Verified shop</span>{% else %}<span class="pill yellow">Waiting for approval</span>{% endif %}</div>
 {% if not shop.is_approved %}<div class="notice" style="margin-bottom:20px">The admin is checking your licence. You can add products and prices now; farmers will see them once your shop is approved.</div>{% endif %}
 <div class="stats">
   <div class="stat"><b>{{ stats.listings }}</b><span>Products listed</span></div>
