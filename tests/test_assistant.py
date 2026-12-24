@@ -102,9 +102,10 @@ class ChatTests(SeededTestCase):
         r = self.ask(problem_ids=[blast.slug], farmer_named_problem=True, product_ids=["rallis-ergon"],
                      answer="Ergon spray karein. Paani kam rakhein.", speak="हेक्साकोनाज़ोल डालें। पानी कम रखें।").json()
         self.assertEqual(r["products"], [])
-        self.assertEqual(r["text"], f"Paani kam rakhein.\n{MEDICINE_NOTE['hinglish']}\n{CARD_NOTE['hinglish']}")
-        self.assertEqual(r["speak"], f"पानी कम रखें।\n{MEDICINE_NOTE['hi']}\n{CARD_NOTE['hi']}")
+        self.assertEqual(r["text"], f"Paani kam rakhein.\n{CARD_NOTE['hinglish']}")
+        self.assertEqual(r["speak"], f"पानी कम रखें।\n{CARD_NOTE['hi']}")
         self.assertTrue(r["problems"][0]["medicines"])
+        self.assertIn(MEDICINE_NOTE["hinglish"], self.ask(answer="Contaf dein. Paani dein.").json()["text"])
         self.assertNotIn("rallis-ergon", self.ai.call_args.args[2])
 
     def test_medicine_the_farmer_asks_about_is_shown(self):
@@ -112,6 +113,16 @@ class ChatTests(SeededTestCase):
         self.assertEqual([p["name"] for p in r["products"]], ["Tata Rallis Ergon"])
         self.assertIn("Ergon", r["text"])
         self.assertIn("Kresoxim", self.ai.call_args.args[2])
+
+    def test_no_referral_for_a_medicine_we_show(self):
+        text = "Patte hatayein. Dawa ke liye KVK jayein."
+        kw = dict(problem_ids=["paddy-blast"], answer=text)
+        self.assertEqual(self.ask(farmer_named_problem=True, **kw).json()["text"],
+                         f"Patte hatayein.\n{CARD_NOTE['hinglish']}")
+        self.assertEqual(self.ask(**kw).json()["text"], text)
+
+    def test_english_answer_is_not_spoken_in_hindi(self):
+        self.assertEqual(self.ask(lang="en", answer="Remove weeds early.").json()["speak"], "Remove weeds early.")
 
     def test_ai_talk_about_cards_is_removed(self):
         r = self.ask(answer="Neeche card mein dekhein. Patte hatayein. Soil health card banwayein.").json()

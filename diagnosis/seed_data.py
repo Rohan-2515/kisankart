@@ -149,7 +149,7 @@ POTASH = [
 disease("paddy", "paddy-blast", "Blast", "झोंका रोग (ब्लास्ट)", "fungal", "Magnaporthe oryzae",
         ["eye_spots", "neck_rot"],
         "The most damaging rice disease. Spots appear on leaves, and in neck blast the panicle breaks and grains stay empty.",
-        "Avoid excess nitrogen. Use resistant varieties and treat seed before sowing.",
+        "Keep water standing in the field and do not drain it for long, because dry soil makes blast worse. Avoid excess nitrogen. Use resistant varieties and treat seed before sowing.",
         [("lancia", "500 g per acre", "Spray"),
          ("magnite", "1 ml per litre of water", "Spray"),
          ("marlett-m-45", "600–800 g per acre", "Spray")])
