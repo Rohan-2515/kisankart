@@ -9,40 +9,54 @@
   <div class="veil" aria-hidden="true"><svg viewBox="0 0 80 100" width="80" height="100"><path class="stem" d="M40 96C40 74 39 58 40 40"/><path class="lf l" d="M40 58C24 58 12 48 10 32c17 0 29 9 30 26z"/><path class="lf r" d="M40 44c0-17 11-28 30-30 0 18-12 30-30 30z"/></svg></div>
   <div class="flash">{% include "includes/messages.html" %}</div>
 
-  <section class="ch c0" data-name="Sunrise">
-    <div class="stage"><div class="copy" data-in="-1 0.60">
+  <section class="ch c0" data-name="Two hectares">
+    <div class="stage"><div class="copy" data-in="-1 0.52">
       <h1><span>Your crop is</span><span>trying to tell</span><span>you something.</span></h1>
       <p class="hi" lang="hi">आपकी फ़सल कुछ कह रही है।</p>
       <p class="lead">KisanKart reads the signs, names the problem, and shows the genuine product that treats it.</p>
       <div class="acts"><a class="b b1" href="{% url 'diagnosis:finder' %}">Find crop disease</a><a class="b" href="{% url 'diagnosis:photo_check' %}">Check with a photo</a></div>
     </div>
-    <p class="down" data-in="-1 0.3" aria-hidden="true"><i></i>Scroll to walk into the field</p></div>
+    <p class="down" data-in="-1 0.3" aria-hidden="true"><i></i>Scroll to walk into the farm</p>
+    <div class="copy mid" data-in="0.62 0.90"><h2><span>Two hectares.</span><span>1,452 pomegranate trees.</span></h2></div></div>
   </section>
 
-  <section class="ch c1" data-name="Morning">
+  <section class="ch c1" data-name="Water">
     <div class="stage">
-      <div class="copy mid" data-in="0.02 0.40"><h2><span>From the road,</span><span>every field looks fine.</span></h2></div>
-      <div class="copy" data-in="0.56 0.92"><h2><span>Trouble starts</span><span>on one leaf.</span></h2><p class="hi" lang="hi">परेशानी एक पत्ते से शुरू होती है।</p></div>
+      <div class="copy" data-in="0.10 0.44"><h2><span>First comes</span><span>the water.</span></h2><p class="hi" lang="hi">पहले पानी।</p></div>
+      <div class="copy" data-in="0.62 0.92"><h2><span>From the well,</span><span>from the borewell.</span></h2><p class="lead">Drop by drop, a pipe carries it to every tree.</p></div>
     </div>
   </section>
 
-  <section class="ch c2" data-name="Trouble">
+  <section class="ch c2" data-name="Work">
     <div class="stage">
-      <div class="copy" data-in="0.14 0.44"><h2><span>First, one</span><span>small spot.</span></h2></div>
-      <div class="copy" data-in="0.52 0.90"><h2><span>Then the leaf.</span><span>Then the field.</span></h2><p class="lead">{% if story %}{{ story.description }}{% endif %}</p></div>
+      <div class="copy right" data-in="0.16 0.48"><h2><span>Then the</span><span>tractor.</span></h2></div>
+      <div class="copy" data-in="0.60 0.92"><h2><span>Months of work</span><span>before one fruit.</span></h2><p class="hi" lang="hi">एक फल के पीछे महीनों की मेहनत।</p></div>
     </div>
   </section>
 
-  <section class="ch c3" data-name="Reading the leaf">
+  <section class="ch c3" data-name="One red fruit">
+    <div class="stage">
+      <div class="copy" data-in="0.34 0.90"><h2><span>And here</span><span>it is.</span></h2><p class="lead">Red, heavy and healthy. This is what the whole year was for.</p></div>
+    </div>
+  </section>
+
+  <section class="ch c4" data-name="Trouble">
+    <div class="stage">
+      <div class="copy" data-in="0.12 0.42"><h2><span>Then it rains.</span></h2><p class="hi" lang="hi">फिर बारिश आती है।</p></div>
+      <div class="copy" data-in="0.52 0.92"><h2><span>One oily spot.</span><span>Then many.</span></h2>{% if story %}<p class="lead">{{ story.description }}</p>{% endif %}</div>
+    </div>
+  </section>
+
+  <section class="ch c5" data-name="Reading the fruit">
     <div class="stage">
       <div class="hots" data-in="0.24 0.90">
-        <button class="hot" data-u="0.18" data-v="0.676" aria-pressed="false"><i></i><span>Ash-grey centre</span></button>
-        <button class="hot below" data-u="0.44" data-v="0.649" aria-pressed="false"><i></i><span>Dark brown edge</span></button>
-        <button class="hot" data-u="0.18" data-v="0.704" aria-pressed="false"><i></i><span>Pointed ends, like an eye</span></button>
+        <button class="hot" data-u="-0.37" data-v="0.38" aria-pressed="false"><i></i><span>Oily, water-soaked rim</span></button>
+        <button class="hot" data-u="0.11" data-v="0.20" aria-pressed="false"><i></i><span>Black, dry centre</span></button>
+        <button class="hot below" data-u="0.08" data-v="-0.28" aria-pressed="false"><i></i><span>Crack in a Y shape</span></button>
       </div>
       <div class="copy" data-in="0.12 0.90">
-        <h2><span>Read the leaf</span><span>like a doctor.</span></h2>
-        <p class="lead">Tap the three glowing points on the spot. <b><span data-found>0</span> of 3 found</b></p>
+        <h2><span>Read the fruit</span><span>like a doctor.</span></h2>
+        <p class="lead">Tap the three glowing points on the fruit. <b><span data-found>0</span> of 3 found</b></p>
         {% if story %}<div class="verdict" aria-live="polite">
           <p class="vname">{{ story.crop.name }} {{ story.name|lower }} <span lang="hi">{{ story.hindi_name }}</span></p>
           <p>{{ story.get_cause_display }}. {{ story.prevention }}</p>
@@ -53,7 +67,7 @@
     </div>
   </section>
 
-  <section class="ch c4" data-name="Under the soil">
+  <section class="ch c6" data-name="Under the soil">
     <div class="stage"><div class="copy" data-in="0.30 0.84">
       <h2><span>Sometimes the</span><span>answer is below.</span></h2>
       <p class="lead">A hungry crop can look like a sick one. Choose a nutrient and watch the roots take it in.</p>
@@ -65,7 +79,7 @@
     </div></div>
   </section>
 
-  <section class="ch c5" data-name="The right product">
+  <section class="ch c7" data-name="The right product">
     <div class="stage">
       <div class="copy top" data-in="0.12 0.88"><h2><span>The right bag.</span><span>Never a fake one.</span></h2>
         <p class="lead">{{ stats.products }} branded products from {{ stats.brands }} manufacturers. Drag to look around.</p></div>
@@ -76,30 +90,31 @@
     </div>
   </section>
 
-  <section class="ch c6" data-name="Recovery">
+  <section class="ch c8" data-name="Spraying">
     <div class="stage">
-      <div class="copy mid" data-in="0.10 0.50"><h2><span>Right medicine.</span><span>Right dose. Right time.</span></h2></div>
-      <div class="copy mid" data-in="0.62 0.94"><h2><span>And the field</span><span>turns to gold.</span></h2><p class="hi" lang="hi">और खेत सोना बन जाता है।</p></div>
+      <div class="copy" data-in="0.12 0.52"><h2><span>Right medicine.</span><span>Right dose.</span><span>Right time.</span></h2>
+        {% if story_recs %}{% with r=story_recs.0 %}<p class="lead"><a href="{{ r.product.get_absolute_url }}">{{ r.product.brand.name }} {{ r.product.name }}</a>, {{ r.dose }}</p>{% endwith %}{% endif %}</div>
+      <div class="copy mid" data-in="0.72 0.96"><h2><span>And the farm</span><span>turns red again.</span></h2><p class="hi" lang="hi">और बाग फिर लाल हो जाता है।</p></div>
     </div>
   </section>
 
-  <section class="ch c7" id="portals" data-name="Harvest">
-    <div class="stage" data-in="0.2 9">
-      <h2 class="gh"><span>Choose your gate.</span></h2>
+  <section class="ch c9" id="portals" data-name="Your gate">
+    <div class="stage" data-in="0.24 9">
+      <h2 class="gh"><span>Choose your gate.</span></h2><p class="ghi" lang="hi">अपना रास्ता चुनिए</p>
       <div class="gates">
-        <div class="gate"><h3>I am a farmer</h3><p>Compare shop prices for the same product and pay cash on delivery.</p><a class="b b1" href="{% url 'accounts:login_farmer' %}">Farmer login</a><a class="t" href="{% url 'accounts:register_farmer' %}">Create an account</a></div>
-        <div class="gate"><h3>My crop is sick</h3><p>{{ stats.problems }} problems across {{ stats.crops }} crops. No login needed.</p><a class="b b1" href="{% url 'diagnosis:finder' %}">Start the finder</a><a class="t" href="{% url 'diagnosis:library' %}">Disease library</a></div>
-        <div class="gate"><h3>I run a shop</h3><p>Register with your dealer licence, set prices and stock, receive orders.</p><a class="b b1" href="{% url 'accounts:login_shop' %}">Shop login</a><a class="t" href="{% url 'accounts:register_shop' %}">Register your shop</a></div>
+        <div class="gate"><span class="pom" aria-hidden="true"></span><h3>I am a farmer</h3><p>Compare shop prices for the same product and pay cash on delivery.</p><a class="b b1" href="{% url 'accounts:login_farmer' %}">Farmer login</a><a class="t" href="{% url 'accounts:register_farmer' %}">Create an account</a></div>
+        <div class="gate"><span class="pom" aria-hidden="true"></span><h3>My crop is sick</h3><p>{{ stats.problems }} problems across {{ stats.crops }} crops. No login needed.</p><a class="b b1" href="{% url 'diagnosis:finder' %}">Start the finder</a><a class="t" href="{% url 'diagnosis:library' %}">Disease library</a></div>
+        <div class="gate"><span class="pom" aria-hidden="true"></span><h3>I run a shop</h3><p>Register with your dealer licence, set prices and stock, receive orders.</p><a class="b b1" href="{% url 'accounts:login_shop' %}">Shop login</a><a class="t" href="{% url 'accounts:register_shop' %}">Register your shop</a></div>
       </div>
       <p class="foot">© KisanKart. Product photos come from each manufacturer's official website. Always read the label before use. {% if demo_site %}Shops marked Demo and their prices are samples. {% endif %}<a href="{% url 'core:about' %}">About and privacy</a> · <a href="{% url 'accounts:login_admin' %}">Admin login</a></p>
     </div>
   </section>
 
   <div class="hud">
-    <nav class="sunarc" aria-label="Story chapters">
+    <nav class="sunarc" aria-label="The ten steps of the story">
       <svg viewBox="0 0 120 62" width="120" height="62" aria-hidden="true"><path d="M10 56A50 46 0 0 1 110 56"/><path class="gr" d="M2 56H118"/><circle class="dot" r="6" cx="10" cy="56"/></svg>
-      <div class="stops"><button data-go="0"><span class="vh">Sunrise</span></button><button data-go="1.2"><span class="vh">Morning</span></button><button data-go="2.6"><span class="vh">Trouble</span></button><button data-go="3.35"><span class="vh">Reading the leaf</span></button><button data-go="4.5"><span class="vh">Under the soil</span></button><button data-go="5.4"><span class="vh">The right product</span></button><button data-go="6.3"><span class="vh">Recovery</span></button><button data-go="7.6"><span class="vh">Harvest</span></button></div>
-      <span class="name">Sunrise</span>
+      <div class="stops"><button data-go="0"><span class="vh">Step 1: Two hectares</span></button><button data-go="1.75"><span class="vh">Step 2: Water</span></button><button data-go="2.45"><span class="vh">Step 3: Work</span></button><button data-go="3.7"><span class="vh">Step 4: One red fruit</span></button><button data-go="4.75"><span class="vh">Step 5: Trouble</span></button><button data-go="5.4"><span class="vh">Step 6: Reading the fruit</span></button><button data-go="6.55"><span class="vh">Step 7: Under the soil</span></button><button data-go="7.4"><span class="vh">Step 8: The right product</span></button><button data-go="8.35"><span class="vh">Step 9: Spraying</span></button><button data-go="9.8"><span class="vh">Step 10: Your gate</span></button></div>
+      <span class="name"><span><span class="no">1</span> / 10</span> <b>Two hectares</b></span>
     </nav>
     <button class="soundbtn" aria-pressed="false">Sound</button>
   </div>

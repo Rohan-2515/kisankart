@@ -12,16 +12,16 @@ from .decorators import admin_required, farmer_required, shopkeeper_required
 
 
 # Shown on the 3D home page. The story follows one real problem from the disease finder.
-STORY_DISEASE = "paddy-blast"
+STORY_DISEASE = "pomegranate-bacterial-blight"
 RING_PRODUCTS = ["iffco-dap-18-46-0", "gromor-power-19-19-19", "mahadhan-smartek-10-26-26", "iffco-nano-urea-plus",
-                 "lancia", "bayer-nativo", "iffco-neem-coated-urea", "rallis-contaf-plus", "mahadhan-calcium-nitrate",
-                 "iffco-npk-12-32-16", "dhanuka-spectrum", "magnite"]
+                 "fitsol-pomegranate", "bayer-nativo", "iffco-neem-coated-urea", "dhanuka-conika", "mahadhan-calcium-nitrate",
+                 "iffco-npk-12-32-16", "mahadhan-solutek-pomegranate", "rallis-blitox"]
 NUTRIENTS = [
     # key, symbol, name, Hindi name, what the farmer sees, product
     ("n", "N", "Nitrogen", "नाइट्रोजन", "Older, lower leaves turn pale yellow all over.", "iffco-neem-coated-urea"),
     ("p", "P", "Phosphorus", "फॉस्फोरस", "Plants stay short and roots grow weak.", "iffco-dap-18-46-0"),
     ("k", "K", "Potash", "पोटाश", "Edges and tips of older leaves turn brown and dry.", "gromor-mop"),
-    ("z", "Zn", "Zinc", "जिंक", "Rusty brown patches on older leaves. In paddy this is khaira.", "iffco-zinc-sulphate-33"),
+    ("z", "Zn", "Zinc", "जिंक", "New leaves stay small and narrow, with yellow between the veins.", "iffco-zinc-sulphate-33"),
 ]
 
 
@@ -35,7 +35,7 @@ def home(request):
                       for k, sym, name, hi, sign, slug in NUTRIENTS],
         "story": story,
         "story_recs": story.recommendations.select_related("product__brand")[:2] if story else [],
-        "story_sign": story.symptoms.filter(plant_part="Leaf").first() if story else None,
+        "story_sign": story.symptoms.filter(plant_part__startswith="Fruit").first() if story else None,
         "stats": {"products": Product.objects.filter(is_active=True).count(), "brands": Brand.objects.count(),
                   "crops": Crop.objects.count(), "problems": Disease.objects.count(),
                   "shops": Shop.objects.filter(is_approved=True).count()},

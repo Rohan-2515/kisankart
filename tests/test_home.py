@@ -16,6 +16,6 @@ class HomePageTests(TestCase):
         self.assertTrue(all(n["product"] for n in response.context["nutrients"]))
         self.assertEqual(len(response.context["nutrients"]), len(NUTRIENTS))
         sign = response.context["story_sign"]
-        self.assertContains(response, f"?crop=paddy&amp;s={sign.pk}")
-        finder = self.client.get(reverse("diagnosis:finder"), {"crop": "paddy", "s": sign.pk})
+        self.assertContains(response, f"?crop=pomegranate&amp;s={sign.pk}")
+        finder = self.client.get(reverse("diagnosis:finder"), {"crop": "pomegranate", "s": sign.pk})
         self.assertEqual(finder.context["results"][0]["disease"], response.context["story"])
