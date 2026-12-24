@@ -113,7 +113,11 @@ def checkout(request):
             created.append(order)
     request.session["cart"] = {}
     codes = ", ".join(o.code for o in created)
-    messages.success(request, f"Order placed: {codes}. Pay cash on delivery.")
+    if all(o.shop.is_demo for o in created):
+        messages.success(request, f"Demo order placed: {codes}. This is a sample shop, so nothing is delivered and "
+                                  "there is nothing to pay.")
+    else:
+        messages.success(request, f"Order placed: {codes}. Pay cash on delivery.")
     return redirect("orders:my_orders")
 
 

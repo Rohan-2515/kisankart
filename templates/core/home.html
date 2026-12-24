@@ -91,7 +91,7 @@
         <div class="gate"><h3>My crop is sick</h3><p>{{ stats.problems }} problems across {{ stats.crops }} crops. No login needed.</p><a class="b b1" href="{% url 'diagnosis:finder' %}">Start the finder</a><a class="t" href="{% url 'diagnosis:library' %}">Disease library</a></div>
         <div class="gate"><h3>I run a shop</h3><p>Register with your dealer licence, set prices and stock, receive orders.</p><a class="b b1" href="{% url 'accounts:login_shop' %}">Shop login</a><a class="t" href="{% url 'accounts:register_shop' %}">Register your shop</a></div>
       </div>
-      <p class="foot">© KisanKart. Product photos come from each manufacturer's official website. Always read the label before use. <a href="{% url 'accounts:login_admin' %}">Admin login</a></p>
+      <p class="foot">© KisanKart. Product photos come from each manufacturer's official website. Always read the label before use. {% if demo_site %}Shops marked Demo and their prices are samples. {% endif %}<a href="{% url 'core:about' %}">About and privacy</a> · <a href="{% url 'accounts:login_admin' %}">Admin login</a></p>
     </div>
   </section>
 

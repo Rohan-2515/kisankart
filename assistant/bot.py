@@ -9,13 +9,13 @@ from typing import List, Literal
 
 import httpx2
 from django.conf import settings
-from django.db.models import Min, Q
 from django.urls import reverse
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
 from catalog.models import Product
+from catalog.offers import offers
 from diagnosis.models import Crop, Disease
 from .safety import URGENT, URGENT_CALLS, remove_doses, remove_medicines
 
@@ -214,8 +214,7 @@ def _in_order(queryset, slugs):
 
 
 def _with_price(products):
-    return products.annotate(best_price=Min("listings__price", filter=Q(
-        listings__shop__is_approved=True, listings__stock__gt=0)))
+    return products.annotate(**offers("listings"))
 
 
 def _problem_card(disease, named):
@@ -252,7 +251,7 @@ def as_json(message):
     products = _in_order(_with_price(Product.objects.filter(is_active=True).select_related("brand")),
                          d.get("products", []))
     out["products"] = [{"name": str(p), "grade": p.grade, "url": p.get_absolute_url(), "dose": p.dosage,
-                        "price": f"₹{p.best_price:.0f}" if p.best_price else ""} for p in products]
+                        "price": f"₹{p.best_price:.0f}{'' if p.real_shops else ' (demo price)'}" if p.best_price else ""} for p in products]
     page = d.get("page")
     if diseases and not named:
         page = "photo_check"

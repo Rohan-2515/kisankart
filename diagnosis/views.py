@@ -4,11 +4,11 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.files.base import ContentFile
 from django.db import transaction
-from django.db.models import Count, Min, Prefetch, Q
+from django.db.models import Count, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from catalog.models import Listing
+from catalog.offers import offers
 from . import ai_checker
 from .forms import PhotoCheckForm
 from .logic import rank_diseases
@@ -17,10 +17,8 @@ from .treatment import SEVERITY_LABEL, build_steps, suggested_tier
 
 
 def _recs(disease):
-    stocked = Listing.objects.filter(shop__is_approved=True, stock__gt=0)
     return (disease.recommendations.select_related("product__brand", "product__category")
-            .annotate(best_price=Min("product__listings__price", filter=Q(product__listings__in=stocked)),
-                      shop_count=Count("product__listings", filter=Q(product__listings__in=stocked))))
+            .annotate(**offers("product__listings")))
 
 
 def finder(request):

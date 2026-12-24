@@ -6,7 +6,7 @@
 <div class="grid">
 {% for o in orders %}
   <div class="card">
-    <div class="card-head"><div><h3>Order {{ o.code }}</h3><span class="muted small">{{ o.shop.name }} · {{ o.created_at|date:"d M Y, H:i" }}</span></div>{% include "includes/status.html" %}</div>
+    <div class="card-head"><div><h3>Order {{ o.code }}</h3><span class="muted small">{{ o.shop.name }}{% if o.shop.is_demo %} · Demo order, nothing is delivered{% endif %} · {{ o.created_at|date:"d M Y, H:i" }}</span></div>{% include "includes/status.html" %}</div>
     <div class="card-pad">
       {% for i in o.items.all %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ i.quantity }} × {{ i.product }}</span><span>₹{{ i.line_total|floatformat:0|intcomma }}</span></div>{% endfor %}
       <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><b>Total</b><b>₹{{ o.total|floatformat:0|intcomma }}</b></div>

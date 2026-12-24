@@ -25,12 +25,24 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 import os
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-change-me-kisankart')
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
+# Render sets RENDER on its servers, during the build too. Anywhere else, set KISANKART_LIVE=1.
+LIVE = bool(os.environ.get('RENDER')) or os.environ.get('KISANKART_LIVE') == '1'
+
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or ('' if LIVE else 'dev-only-change-me-kisankart')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY on the live site.')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+DEBUG = not LIVE and os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = ['*']
+# Extra names, such as an own domain, go in DJANGO_ALLOWED_HOSTS, separated by commas.
+ALLOWED_HOSTS = [h.strip() for h in ','.join([
+    os.environ.get('RENDER_EXTERNAL_HOSTNAME', ''), os.environ.get('DJANGO_ALLOWED_HOSTS', '')]).split(',') if h.strip()]
+if not LIVE:
+    ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -53,6 +65,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -74,6 +87,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'orders.context_processors.cart_count',
+                'core.context_processors.demo_site',
             ],
         },
     },
@@ -91,6 +105,13 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+# The live site keeps its data in Postgres, because a free host wipes local files on every restart.
+if os.environ.get('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.config(conn_max_age=60, conn_health_checks=True)
+elif os.environ.get('RENDER'):
+    raise ImproperlyConfigured('Set DATABASE_URL on Render, or all data is lost at every restart.')
 
 
 # Password validation
@@ -138,6 +159,27 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+if LIVE:
+    STORAGES = {
+        'default': {'BACKEND': 'core.storage.DatabaseStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r'^healthz$']
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Without this, errors on the live site would not appear in the host's log.
+    LOGGING = {
+        'version': 1, 'disable_existing_loggers': False,
+        'handlers': {'console': {'class': 'logging.StreamHandler'}},
+        'root': {'handlers': ['console'], 'level': 'WARNING'},
+    }
+
+# Shows the "sample shops and prices" notice. Set SHOW_DEMO_NOTICE=0 once only real shops are left.
+SHOW_DEMO_NOTICE = os.environ.get('SHOW_DEMO_NOTICE', '1') == '1'
 
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'accounts:login_farmer'

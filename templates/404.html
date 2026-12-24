@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="card card-pad form-card"><h1>Page not found</h1><p>Ye page nahi mila. Shayad link purana hai.</p>
+<a class="btn btn-primary" href="{% url 'core:home' %}">Home page</a> <a class="btn" href="{% url 'diagnosis:finder' %}">Disease finder</a></div>
+{% endblock %}

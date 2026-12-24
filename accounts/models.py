@@ -43,6 +43,8 @@ class Shop(models.Model):
     state = models.CharField(max_length=100)
     pincode = models.CharField(max_length=6)
     is_approved = models.BooleanField(default=False)
+    is_demo = models.BooleanField("Sample shop", default=False,
+                                  help_text="Made-up shop. Farmers see that its prices are samples and nothing is delivered.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -3,6 +3,9 @@
     python manage.py seed_kisankart            # catalog + diseases + demo data
     python manage.py seed_kisankart --no-demo  # catalog + diseases only
 
+    python manage.py seed_kisankart --demo-password X   # demo accounts with another password
+    python manage.py seed_kisankart --lock-demo         # demo accounts that nobody can sign in to
+
 Safe to run again: existing rows are updated, not duplicated.
 """
 import random
@@ -19,6 +22,7 @@ from diagnosis.models import Crop, Disease, Recommendation, Symptom
 from orders.models import Order, OrderItem
 
 DEMO_PASSWORD = "kisan@123"
+DEMO_PHONE = "0000000000"  # not a number that could belong to someone
 
 
 def demo_price(product):
@@ -53,6 +57,9 @@ class Command(BaseCommand):
     help = "Load KisanKart catalog, crop problems and demo accounts."
 
     def add_arguments(self, parser):
+        parser.add_argument("--demo-password", default=DEMO_PASSWORD)
+        parser.add_argument("--lock-demo", action="store_true",
+                            help="For a public site: no demo admin, and no password works for the other demo users.")
         parser.add_argument("--no-demo", action="store_true", help="Skip demo users, shops and orders.")
 
     @transaction.atomic
@@ -60,7 +67,7 @@ class Command(BaseCommand):
         self.load_catalog()
         self.load_diseases()
         if not opts["no_demo"]:
-            self.load_demo()
+            self.load_demo(None if opts["lock_demo"] else opts["demo_password"])
         self.stdout.write(self.style.SUCCESS(
             f"Done: {Product.objects.count()} products, {Disease.objects.count()} crop problems, "
             f"{Shop.objects.count()} shops."))
@@ -105,37 +112,39 @@ class Command(BaseCommand):
                                               method=method, tier=tier, priority=i)
         self.stdout.write(f"Disease finder: {len(dis_data.DISEASES)} problems across {len(crops)} crops")
 
-    def load_demo(self):
+    def load_demo(self, password):
         rnd = random.Random(7)
 
         def user(username, name, role, **extra):
             u, created = User.objects.get_or_create(username=username, defaults={"first_name": name, "role": role, **extra})
             if created:
-                u.set_password(DEMO_PASSWORD)
+                u.set_password(password)  # None means that no password works
                 if role == User.Role.ADMIN:
                     u.is_staff = u.is_superuser = True
                 u.save()
             return u
 
-        user("admin", "KisanKart Admin", User.Role.ADMIN, email="admin@example.com")
-        f1 = user("ramesh", "Ramesh Patil", User.Role.FARMER, phone="9876500001", village="Pimpalgaon",
+        if password:
+            user("admin", "KisanKart Admin", User.Role.ADMIN, email="admin@example.com")
+        f1 = user("ramesh", "Ramesh Patil", User.Role.FARMER, phone=DEMO_PHONE, village="Pimpalgaon",
                   district="Nashik", state="Maharashtra", pincode="422209", land_acres=Decimal("4.5"))
-        user("gurpreet", "Gurpreet Singh", User.Role.FARMER, phone="9876500002", village="Raikot",
+        user("gurpreet", "Gurpreet Singh", User.Role.FARMER, phone=DEMO_PHONE, village="Raikot",
              district="Ludhiana", state="Punjab", pincode="141109", land_acres=Decimal("12"))
 
         shops_spec = [
-            ("kisanagro", "Suresh Jadhav", "Kisan Agro Traders", "MH/NSK/FERT/2023/0412", "9822000011",
+            ("kisanagro", "Suresh Jadhav", "Kisan Agro Traders (Demo)", "DEMO-1", DEMO_PHONE,
              "Main Road, Pimpalgaon Baswant", "Nashik", "Maharashtra", "422209", True),
-            ("punjabkhad", "Harjit Gill", "Punjab Khad Bhandar", "PB/LDH/FL/2022/1187", "9815000022",
+            ("punjabkhad", "Harjit Gill", "Punjab Khad Bhandar (Demo)", "DEMO-2", DEMO_PHONE,
              "Grain Market, Raikot", "Ludhiana", "Punjab", "141109", True),
-            ("jaikisan", "Vikas More", "Jai Kisan Agro Mart", "MH/KOP/FERT/2024/0093", "9800000005",
+            ("jaikisan", "Vikas More", "Jai Kisan Agro Mart (Demo)", "DEMO-3", DEMO_PHONE,
              "Station Road, Ichalkaranji", "Kolhapur", "Maharashtra", "416115", False),
         ]
         shops = []
         for uname, owner, name, lic, phone, addr, dist, state, pin, ok in shops_spec:
             u = user(uname, owner, User.Role.SHOPKEEPER, phone=phone)
-            shop, _ = Shop.objects.get_or_create(owner=u, defaults=dict(
-                name=name, licence_no=lic, phone=phone, address=addr, district=dist, state=state,
+            shop, _ = Shop.objects.update_or_create(owner=u, defaults=dict(
+                name=name, licence_no=lic, phone=phone, is_demo=True), create_defaults=dict(
+                name=name, licence_no=lic, phone=phone, is_demo=True, address=addr, district=dist, state=state,
                 pincode=pin, is_approved=ok))
             shops.append(shop)
 
@@ -145,6 +154,13 @@ class Command(BaseCommand):
                 price = demo_price(product) + (0 if product.mrp else rnd.choice([-20, 0, 15, 30]))
                 Listing.objects.get_or_create(shop=shop, product=product, defaults={
                     "price": price, "stock": rnd.choice([0, 5, 8, 25, 40, 60, 120, 240])})
+
+        # Every product can be bought somewhere, so that no page ends in "not in stock".
+        stocked = set(Listing.objects.filter(shop__is_approved=True, stock__gt=0).values_list("product_id", flat=True))
+        open_shops = [s for s in shops if s.is_approved]
+        for i, product in enumerate(p for p in all_products if p.pk not in stocked and open_shops):
+            Listing.objects.update_or_create(shop=open_shops[i % len(open_shops)], product=product, defaults={
+                "price": demo_price(product), "stock": 40})
 
         if not Order.objects.exists():
             shop = shops[0]
@@ -159,4 +175,5 @@ class Command(BaseCommand):
                     total += 2 * l.price
                 order.total = total
                 order.save()
-        self.stdout.write(f"Demo accounts ready (password for all: {DEMO_PASSWORD})")
+        self.stdout.write(f"Demo accounts ready (password for all: {password})" if password
+                          else "Demo shops ready. Nobody can sign in to the demo accounts.")

@@ -2,9 +2,10 @@
 {% block title %}Branded fertilizers{% endblock %}
 {% block content %}
 <div class="page-head" style="margin-top:28px">
-  <div><h1>Branded fertilizers</h1><p class="muted">{{ total }} genuine product{{ total|pluralize }} from IFFCO, Coromandel Gromor and Mahadhan</p></div>
+  <div><h1>Branded fertilizers</h1><p class="muted">{{ total }} genuine product{{ total|pluralize }} from {% for b in brands %}{% if forloop.last and not forloop.first %} and {% elif not forloop.first %}, {% endif %}{{ b.name }}{% endfor %}</p></div>
   <a class="btn btn-yellow" href="{% url 'diagnosis:finder' %}">Not sure what to buy? Find crop disease</a>
 </div>
+{% include "includes/demo_notice.html" %}
 <form class="filters" method="get">
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, grade (e.g. 10-26-26) or nutrient">
   <select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if request.GET.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>

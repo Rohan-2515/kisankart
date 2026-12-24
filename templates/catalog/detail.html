@@ -3,6 +3,7 @@
 {% block title %}{{ product }}{% endblock %}
 {% block content %}
 <p class="small" style="margin-top:24px"><a href="{% url 'catalog:list' %}">Fertilizers</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></p>
+{% include "includes/demo_notice.html" %}
 <div class="detail">
   <div>
     {% include "includes/product_img.html" %}
@@ -25,10 +26,10 @@
     </dl>
 
     <div class="card" style="margin-top:20px">
-      <div class="card-head"><h3>Buy from a verified shop</h3><span class="muted small">{{ listings|length }} shop{{ listings|length|pluralize }}</span></div>
+      <div class="card-head"><h3>Buy from a shop</h3><span class="muted small">{{ listings|length }} shop{{ listings|length|pluralize }}</span></div>
       {% for l in listings %}
       <div class="offer">
-        <div class="shop"><b>{{ l.shop.name }}</b><div class="muted small">{{ l.shop.district }}, {{ l.shop.state }} · Licence {{ l.shop.licence_no }}</div></div>
+        <div class="shop"><b>{{ l.shop.name }}</b> {% if l.shop.is_demo %}<span class="pill grey">Demo shop · sample price</span>{% else %}<span class="pill">Verified shop</span>{% endif %}<div class="muted small">{{ l.shop.district }}, {{ l.shop.state }} {% if not l.shop.is_demo %} · Licence {{ l.shop.licence_no }}{% endif %}</div></div>
         <div><span class="price">₹{{ l.price|floatformat:0|intcomma }}</span>
           <div class="small">{% if l.stock == 0 %}<span class="pill red">Out of stock</span>{% elif l.stock < 10 %}<span class="pill yellow">Only {{ l.stock }} left</span>{% else %}<span class="pill">{{ l.stock }} in stock</span>{% endif %}</div></div>
         {% if l.stock > 0 %}

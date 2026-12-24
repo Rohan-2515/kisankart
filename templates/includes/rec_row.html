@@ -7,7 +7,7 @@
     <div class="muted small">{{ r.product.composition }}</div>
   </div>
   <div class="act" style="text-align:right">
-    {% if r.best_price %}<div class="price">₹{{ r.best_price|floatformat:0|intcomma }}</div><div class="muted small">{{ r.shop_count }} shop{{ r.shop_count|pluralize }} in stock</div>
+    {% if r.best_price %}<div class="price">₹{{ r.best_price|floatformat:0|intcomma }}</div><div class="muted small">{{ r.shop_count }} shop{{ r.shop_count|pluralize }} in stock{% if not r.real_shops %}<br>demo price{% endif %}</div>
     {% else %}<div class="muted small">Not in stock yet</div>{% endif %}
     <a class="btn btn-sm btn-primary" style="margin-top:6px" href="{{ r.product.get_absolute_url }}">View &amp; buy</a>
   </div>

@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
 <link rel="stylesheet" href="{% static 'css/assistant.css' %}">
 <script src="{% static 'js/site.js' %}"></script>
+<meta name="description" content="{% block description %}Find what is wrong with your crop and which genuine branded fertiliser or fungicide treats it, with the dose.{% endblock %}">
+<link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
 <meta name="referrer" content="no-referrer-when-downgrade">
 </head>
 <body>
@@ -43,8 +45,8 @@
 {% endblock %}
 {% block footer %}
 <footer class="footer"><div class="container">
-  <span>© KisanKart. Only genuine branded fertilisers from licensed shops.</span>
-  <span>Product photos are shown from each manufacturer's official website. Always read the label before use.</span>
+  <span>© KisanKart. Find the crop problem, then the right branded product.</span>
+  <span>Product photos are shown from each manufacturer's official website. Always read the label before use. <a href="{% url 'core:about' %}">About and privacy</a></span>
 </div></footer>
 {% endblock %}
 {% include "includes/assistant.html" %}

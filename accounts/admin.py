@@ -16,8 +16,8 @@ class KisanUserAdmin(UserAdmin):
 
 @admin.register(Shop)
 class ShopAdmin(admin.ModelAdmin):
-    list_display = ("name", "owner", "licence_no", "district", "state", "is_approved", "created_at")
-    list_filter = ("is_approved", "state")
+    list_display = ("name", "owner", "licence_no", "district", "state", "is_approved", "is_demo", "created_at")
+    list_filter = ("is_approved", "is_demo", "state")
     search_fields = ("name", "licence_no", "district", "owner__username")
     actions = ["approve"]
 

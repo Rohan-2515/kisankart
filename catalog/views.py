@@ -1,17 +1,17 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, Min, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.decorators import shopkeeper_required
 from .forms import ListingForm
+from .offers import offers
 from .models import Brand, Category, Listing, Product
 
 
 def product_list(request):
     products = (Product.objects.filter(is_active=True).select_related("brand", "category")
-                .annotate(best_price=Min("listings__price", filter=Q(listings__shop__is_approved=True, listings__stock__gt=0)),
-                          shop_count=Count("listings", filter=Q(listings__shop__is_approved=True, listings__stock__gt=0))))
+                .annotate(**offers("listings")))
     q = request.GET.get("q", "").strip()
     cat = request.GET.get("category", "")
     brand = request.GET.get("brand", "")
@@ -45,10 +45,10 @@ def product_list(request):
 
 def product_detail(request, slug):
     product = get_object_or_404(Product.objects.select_related("brand", "category"), slug=slug, is_active=True)
-    listings = product.listings.filter(shop__is_approved=True).select_related("shop").order_by("price")
+    listings = product.listings.filter(shop__is_approved=True).select_related("shop").order_by("shop__is_demo", "price")
     treats = product.recommendations.select_related("disease__crop")
     related = (Product.objects.filter(category=product.category, is_active=True)
-               .exclude(pk=product.pk).select_related("brand")[:4])
+               .exclude(pk=product.pk).select_related("brand", "category").annotate(**offers("listings"))[:4])
     return render(request, "catalog/detail.html", {
         "product": product, "listings": listings, "treats": treats, "related": related,
     })

@@ -3,12 +3,13 @@
 {% block title %}Cart{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Your cart</h1><p class="muted">Items from different shops become separate orders. Pay cash on delivery.</p></div></div>
+{% include "includes/demo_notice.html" %}
 {% if lines %}
 <div class="grid" style="grid-template-columns:1fr 340px;align-items:start">
   <div class="grid">
   {% for shop, shop_lines in by_shop.items %}
     <div class="card">
-      <div class="card-head"><h3>{{ shop.name }}</h3><span class="muted small">{{ shop.district }}</span></div>
+      <div class="card-head"><h3>{{ shop.name }}{% if shop.is_demo %} <span class="pill grey">Demo shop</span>{% endif %}</h3><span class="muted small">{{ shop.district }}</span></div>
       <div class="table-wrap"><table><tbody>
       {% for line in shop_lines %}
       <tr>

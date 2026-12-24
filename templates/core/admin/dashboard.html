@@ -30,6 +30,6 @@
     {% for p in top_problems %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ p.crop__name }}: {{ p.top_disease__name }}</span><b>{{ p.n }}</b></div>
     {% empty %}<p class="muted">No checks yet.</p>{% endfor %}</div></div>
   <div class="card"><div class="card-head"><h3>Newest members</h3></div><div class="card-pad">
-    {% for u in new_users %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ u }}</span><span class="pill grey">{{ u.get_role_display }}</span></div>{% endfor %}</div></div>
+    {% for u in new_users %}<div style="display:flex;justify-content:space-between;padding:4px 0"><span>{{ u }}</span><span class="pill grey">{{ u.get_role_display }}</span></div>{% empty %}<p class="muted">No members yet.</p>{% endfor %}</div></div>
 </div>
 {% endblock %}
