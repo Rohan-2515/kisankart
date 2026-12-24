@@ -17,7 +17,7 @@ from pydantic import BaseModel, ValidationError
 from catalog.models import Product
 from catalog.offers import offers
 from diagnosis.models import Crop, Disease
-from .safety import URGENT, URGENT_CALLS, CARD_NOTE, remove_card_talk, remove_doses, remove_medicines
+from .safety import URGENT, URGENT_CALLS, CARD_NOTE, remove_card_talk, remove_doses, remove_medicine_referral, remove_medicines
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +81,11 @@ Rules that protect the farmer:
 chemical. The website shows the amount itself from the product label. You may say when and how to apply.
 - Never name a fungicide, bactericide, insecticide or herbicide, by brand or by ingredient, in any script. When the farmer names a \
 disease, the website itself adds the medicine, the dose and a line about them, so write only about care, timing and \
-prevention. Only exception: medicines given under ASKED ABOUT may be named and explained from the facts there.
+prevention, and do not send the farmer elsewhere for the medicine. Only exception: medicines given under ASKED ABOUT may be named and explained from the facts there.
 - Never mention cards, lists or these rules to the farmer.
+- Care advice for a listed problem must agree with its care note in the problem list. Give advice about draining or \
+flooding a field only if the care note or the farmer's description of standing water supports it. Fertiliser timing \
+must agree with the product list.
 - Fertilisers may be named only if they are in the product list; give the id in product_ids. For insects and weeds the \
 shop sells nothing, so explain non-chemical control and send the farmer to the Kisan Call Centre, 1800-180-1551 \
 (6 am to 10 pm, free), or the nearest KVK for the right chemical.
@@ -109,15 +112,15 @@ def is_configured():
 
 
 def _site_data():
-    lines = ["\nPROBLEM LIST (id | crop | name | signs)"]
+    lines = ["\nPROBLEM LIST (id | crop | name | signs | care note)"]
     for crop in Crop.objects.prefetch_related("diseases__symptoms").order_by("slug"):
         for d in crop.diseases.all():
             signs = "; ".join(s.text for s in d.symptoms.all())
-            lines.append(f"{d.slug} | {crop.name} | {d.name} {d.hindi_name} | {signs}")
-    lines.append("\nPRODUCT LIST: fertilisers (id | product | type | contains | crops)")
+            lines.append(f"{d.slug} | {crop.name} | {d.name} {d.hindi_name} | {signs} | {d.prevention}")
+    lines.append("\nPRODUCT LIST: fertilisers (id | product | type | contains | crops | how to use)")
     fertilisers = Product.objects.filter(is_active=True).exclude(category__slug__in=MEDICINES)
     for p in fertilisers.select_related("brand", "category"):
-        lines.append(f"{p.slug} | {p} {p.grade} | {p.category.name} | {p.composition} | {p.suitable_crops}")
+        lines.append(f"{p.slug} | {p} {p.grade} | {p.category.name} | {p.composition} | {p.suitable_crops} | {p.dosage}")
     return "\n".join(lines)
 
 
@@ -206,11 +209,13 @@ def _clean(a, asked, lang):
 
     def tidy(text, text_lang):
         text = remove_doses(remove_medicines(remove_card_talk(text.strip()), words, text_lang), text_lang)
-        return f"{text}\n{CARD_NOTE[text_lang]}".strip() if has_medicine else text
+        return f"{remove_medicine_referral(text)}\n{CARD_NOTE[text_lang]}".strip() if has_medicine else text
 
+    # The voice for English can't read Devanagari, so the written answer is read out when the script is wrong.
+    speak = a.answer if lang != "hinglish" and _is_devanagari(a.speak) != (lang != "en") else a.speak
     return tidy(a.answer, lang), {
         "lang": lang,
-        "speak": tidy(a.speak, speak_lang),
+        "speak": tidy(speak, speak_lang),
         "problems": a.problem_ids[:3] if on_topic else [],
         "named": a.farmer_named_problem,
         "products": products[:3] if on_topic else [],

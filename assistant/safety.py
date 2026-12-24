@@ -133,6 +133,15 @@ def remove_card_talk(text):
     return _drop(text, lambda s: _CARD_TALK.search(s) and not _OTHER_CARDS.search(s), "")
 
 
+_MEDICINE = re.compile(r"\bdawa|medicine|fungicide|chemical|दवा|औषध|फफूंदनाशक|बुरशीनाशक", re.I)
+_REFERRAL = re.compile(r"\bkvk\b|krishi vig|call cent|1800|कृषि विज्ञान|कृषी विज्ञान|केवीके|कॉल सेंटर", re.I)
+
+
+def remove_medicine_referral(text):
+    """When our own medicine is shown, "ask the KVK for the medicine" would contradict it."""
+    return _drop(text, lambda s: _MEDICINE.search(s) and _REFERRAL.search(s), "")
+
+
 def remove_medicines(text, words, lang):
     """Drop sentences where the AI names a medicine itself. words: lower-case names it may not use."""
     def names_one(sentence):
