@@ -2,14 +2,13 @@ import json
 import shutil
 import tempfile
 from io import BytesIO
-from types import SimpleNamespace
 from unittest.mock import patch
 
-import anthropic
 import httpx2
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
+from google.genai import types
 from PIL import Image
 
 from diagnosis import ai_checker
@@ -41,7 +40,12 @@ def candidate(disease, confidence="high"):
     return {"disease_id": disease.slug, "confidence": confidence, "signs_seen": "Aankh jaise dhabbe."}
 
 
-@override_settings(ANTHROPIC_API_KEY="test-key", MEDIA_ROOT=MEDIA, AI_CHECKER_DAILY_LIMIT=10)
+def gemini_reply(text, finish="STOP"):
+    parts = [{"text": text}] if text else []
+    return {"candidates": [{"content": {"role": "model", "parts": parts}, "finishReason": finish}]}
+
+
+@override_settings(GEMINI_API_KEY="test-key", MEDIA_ROOT=MEDIA, AI_CHECKER_DAILY_LIMIT=10)
 class PhotoCheckTests(SeededTestCase):
     @classmethod
     def tearDownClass(cls):
@@ -52,9 +56,9 @@ class PhotoCheckTests(SeededTestCase):
         self.client.login(username="ramesh", password=PW)
         self.blast, self.other = Disease.objects.filter(crop__slug="paddy", cause="fungal")[:2]
 
-    def check(self, answer, stop_reason="end_turn", **data):
-        response = SimpleNamespace(stop_reason=stop_reason, parsed_output=answer)
-        with patch.object(ai_checker, "_ask_claude", return_value=response) as self.ask:
+    def check(self, answer, finish="STOP", **data):
+        response = types.GenerateContentResponse.model_validate(gemini_reply(answer and answer.model_dump_json(), finish))
+        with patch.object(ai_checker, "_ask_gemini", return_value=response) as self.ask:
             return self.client.post(reverse("diagnosis:photo_check"), {"photos": [upload()], **data}, follow=True)
 
     def test_login_needed(self):
@@ -108,7 +112,8 @@ class PhotoCheckTests(SeededTestCase):
         self.assertNotContains(r, self.blast.name)
 
     def test_refused_answer_saves_nothing(self):
-        r = self.check(None, stop_reason="refusal")
+        with self.assertLogs("diagnosis.ai_checker", "ERROR"):
+            r = self.check(None, finish="SAFETY")
         self.assertContains(r, "jawab nahi de paya")
         self.assertFalse(PhotoCheck.objects.exists())
 
@@ -126,7 +131,7 @@ class PhotoCheckTests(SeededTestCase):
         self.ask.assert_not_called()
         self.assertContains(r, "limit poori")
 
-    @override_settings(ANTHROPIC_API_KEY="")
+    @override_settings(GEMINI_API_KEY="")
     def test_without_key_page_explains(self):
         self.assertContains(self.client.get(reverse("diagnosis:photo_check")), "API key set nahi hui")
 
@@ -145,61 +150,69 @@ class PhotoCheckTests(SeededTestCase):
         self.assertFalse(dict(out.getexif()))
 
 
-@override_settings(ANTHROPIC_API_KEY="test-key")
-class ClaudeRequestTests(SeededTestCase):
+@override_settings(GEMINI_API_KEY="test-key", AI_CHECKER_MODELS=["model-a", "model-b"])
+class GeminiRequestTests(SeededTestCase):
     """Runs the real SDK against a fake server, so the request and reply shapes are checked."""
 
-    def run_with(self, status, body):
-        sent = []
+    def run_with(self, *replies):
+        self.sent = []
+        queue = list(replies)
 
         def server(request):
-            sent.append(request)
+            self.sent.append(request)
+            status, body = queue.pop(0)
             return httpx2.Response(status, json=body)
 
-        real = anthropic.Anthropic
+        real = types.HttpOptions
 
-        def client(**kw):
-            kw["max_retries"] = 0
-            return real(http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(server)), **kw)
+        def options(**kw):
+            return real(httpx_client=httpx2.Client(transport=httpx2.MockTransport(server)), **kw)
 
-        try:
-            with patch.object(ai_checker.anthropic, "Anthropic", client):
-                return ai_checker.check_photos([jpeg()], Crop.objects.get(slug="paddy")), sent
-        except ai_checker.CheckerError as e:
-            return e, sent
+        with patch.object(ai_checker.types, "HttpOptions", options):
+            try:
+                return ai_checker.check_photos([jpeg()], Crop.objects.get(slug="paddy"))
+            except ai_checker.CheckerError as e:
+                return e
 
-    def message(self, text, stop_reason="end_turn"):
-        return {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-6",
-                "content": [{"type": "text", "text": text}], "stop_reason": stop_reason, "stop_sequence": None,
-                "usage": {"input_tokens": 1, "output_tokens": 1}}
+    def good(self):
+        self.blast = Disease.objects.filter(crop__slug="paddy").first()
+        return 200, gemini_reply(reading(candidates=[candidate(self.blast)]).model_dump_json())
+
+    def error(self, code, message="problem"):
+        return code, {"error": {"code": code, "message": message, "status": "X"}}
 
     def test_request_and_answer(self):
-        blast = Disease.objects.filter(crop__slug="paddy").first()
-        answer = reading(candidates=[candidate(blast)]).model_dump_json()
-        result, sent = self.run_with(200, self.message(answer))
+        result = self.run_with(self.good())
         self.assertTrue(result["sure"])
-        self.assertEqual(result["candidates"][0]["disease"], blast)
-        body = json.loads(sent[0].content)
-        self.assertEqual(body["model"], "claude-opus-5-6")
-        self.assertEqual(body["fallbacks"], "default")
-        self.assertEqual(body["output_config"]["effort"], "high")
-        self.assertEqual(body["output_config"]["format"]["type"], "json_schema")
-        self.assertEqual(body["messages"][0]["content"][0]["type"], "image")
+        self.assertEqual(result["candidates"][0]["disease"], self.blast)
+        self.assertIn("model-a:generateContent", str(self.sent[0].url))
+        body = json.loads(self.sent[0].content)
+        self.assertEqual(body["contents"][0]["parts"][0]["inlineData"]["mime_type"], "image/jpeg")
+        config = body["generationConfig"]
+        self.assertEqual(config["thinkingConfig"]["thinking_level"], "HIGH")
+        self.assertEqual(config["responseMimeType"], "application/json")
+        self.assertIn("candidates", config["responseJsonSchema"]["properties"])
         for d in Disease.objects.all():
-            self.assertIn(d.slug, body["system"][0]["text"])
+            self.assertIn(d.slug, body["systemInstruction"]["parts"][0]["text"])
+
+    def test_second_model_answers_when_free_quota_is_used_up(self):
+        with self.assertLogs("diagnosis.ai_checker", "WARNING"):
+            result = self.run_with(self.error(429), self.good())
+        self.assertTrue(result["sure"])
+        self.assertIn("model-b:generateContent", str(self.sent[1].url))
 
     def test_problems_become_clear_messages(self):
-        def error(kind, message):
-            return {"type": "error", "error": {"type": kind, "message": message}}
         cases = [
-            (401, error("authentication_error", "invalid x-api-key"), "API key sahi nahi"),
-            (400, error("invalid_request_error", "Your credit balance is too low"), "credit khatam"),
-            (429, error("rate_limit_error", "slow down"), "1 minute baad"),
-            (529, error("overloaded_error", "overloaded"), "Thodi der baad"),
-            (200, self.message('{"photo_usable": tr', "max_tokens"), "adhoora"),
+            ([self.error(400, "API key not valid. Please pass a valid API key.")], "API key sahi nahi"),
+            ([self.error(403)], "API key sahi nahi"),
+            ([self.error(429), self.error(429)], "limit abhi poori"),
+            ([self.error(503), self.error(503)], "Thodi der baad"),
+            ([(200, gemini_reply('{"photo_usable": tr'))], "adhoora"),
+            ([(200, gemini_reply('{"photo', "MAX_TOKENS"))], "jawab nahi de paya"),
+            ([(200, {"promptFeedback": {"blockReason": "SAFETY"}})], "jawab nahi de paya"),
         ]
-        for status, body, expected in cases:
-            with self.assertLogs("diagnosis.ai_checker", "ERROR"):
-                result, _ = self.run_with(status, body)
-            self.assertIsInstance(result, ai_checker.CheckerError, status)
+        for replies, expected in cases:
+            with self.assertLogs("diagnosis.ai_checker", "WARNING"):
+                result = self.run_with(*replies)
+            self.assertIsInstance(result, ai_checker.CheckerError)
             self.assertIn(expected, str(result))

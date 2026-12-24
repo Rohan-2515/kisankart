@@ -48,11 +48,11 @@ flowchart LR
 ### AI photo check
 
 1. The farmer uploads 1 to 3 photos and, if known, picks the crop.
-2. `diagnosis/ai_checker.py` shrinks the photos, removes location data and sends them to Claude
-   (`claude-opus-5-6`) with the list of problems in our database.
-3. Claude may only pick from that list, or say "healthy", "something else" or "can't tell".
+2. `diagnosis/ai_checker.py` shrinks the photos, removes location data and sends them to Google Gemini
+   (`gemini-4-hydrogen`, then `gemini-3.8-flash` if the first is busy or its free quota is used up) with the list of problems in our database.
+3. Gemini may only pick from that list, or say "healthy", "something else" or "can't tell".
    Answers that don't match our data are dropped.
-4. If Claude is sure, the page shows step by step advice and products in 3 levels. If it is not sure, the
+4. If Gemini is sure, the page shows step by step advice and products in 3 levels. If it is not sure, the
    farmer first compares the signs of the possible problems. No product is shown for problems outside the list.
 
 Products, doses and steps never come from the AI. They come from the database and `diagnosis/treatment.py`.
@@ -112,12 +112,16 @@ Open http://127.0.0.1:8000
 
 The rest of the site works without this.
 
-1. Make an API key at https://platform.claude.com and buy credit there. The API is paid per photo check.
-2. Copy `.env.example` to `.env` in the project folder and paste the key after `ANTHROPIC_API_KEY=`.
+1. Sign in with a Google account at https://aistudio.google.com/apikey and create an API key. It is free and
+   needs no card. Leave billing off, so that nothing can be charged.
+2. Copy `.env.example` to `.env` in the project folder and paste the key after `GEMINI_API_KEY=`.
 3. Restart `python manage.py runserver`.
 
 `.env` is ignored by git. Never put the key in the code or on GitHub.
-Each user gets 10 checks in 24 hours; change it with `AI_CHECKER_DAILY_LIMIT` in `.env`.
+Each user gets 5 checks in 24 hours; change it with `AI_CHECKER_DAILY_LIMIT` in `.env`.
+
+Google limits free use per day and shows your limit at https://aistudio.google.com/rate-limit. On the free tier
+Google may use the photos to improve its products, and the page tells farmers so.
 
 ### Demo accounts (password for all: `kisan@123`)
 

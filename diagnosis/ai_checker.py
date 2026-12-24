@@ -1,15 +1,16 @@
-"""Reads crop photos with Claude and names the most likely problem from our own list.
+"""Reads crop photos with Google Gemini (free tier) and names the most likely problem from our own list.
 
 The AI only identifies the problem. Products, doses and the treatment steps always come
 from the database (see treatment.py), so the AI can never invent a medicine or a dose.
 """
-import base64
 import logging
 from io import BytesIO
 from typing import List, Literal
 
-import anthropic
+import httpx2
 from django.conf import settings
+from google import genai
+from google.genai import errors, types
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ValidationError
 
@@ -77,7 +78,7 @@ Problems by crop:
 
 
 def is_configured():
-    return bool(settings.ANTHROPIC_API_KEY)
+    return bool(settings.GEMINI_API_KEY)
 
 
 def prepare_photo(uploaded):
@@ -102,28 +103,40 @@ def _problem_list():
     return "\n".join(lines)
 
 
-def _ask_claude(photos, crop):
-    content = [{
-        "type": "image",
-        "source": {"type": "base64", "media_type": "image/jpeg",
-                   "data": base64.standard_b64encode(p).decode("ascii")},
-    } for p in photos]
+def _ask_gemini(model, photos, crop):
     hint = f"The farmer says the crop is {crop.name} (crop_id: {crop.slug})." if crop else \
         "The farmer did not say which crop it is."
-    content.append({"type": "text", "text": f"{hint} All photos are of the same problem. What is wrong?"})
-
-    client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=120, max_retries=1)
-    return client.beta.messages.parse(
-        model=settings.AI_CHECKER_MODEL,
-        max_tokens=16000,
-        output_config={"effort": "high"},
-        # If a safety filter wrongly declines a plant-disease photo, another Claude model answers.
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        system=[{"type": "text", "text": INSTRUCTIONS + _problem_list(), "cache_control": {"type": "ephemeral"}}],
-        messages=[{"role": "user", "content": content}],
-        output_format=PhotoReading,
+    contents = [types.Part.from_bytes(data=p, mime_type="image/jpeg") for p in photos]
+    contents.append(types.Part.from_text(text=f"{hint} All photos are of the same problem. What is wrong?"))
+    client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options=types.HttpOptions(timeout=120_000))
+    return client.models.generate_content(
+        model=model,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=INSTRUCTIONS + _problem_list(),
+            response_mime_type="application/json",
+            response_json_schema=PhotoReading.model_json_schema(),
+            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.HIGH),
+            media_resolution=types.MediaResolution.MEDIA_RESOLUTION_HIGH,
+            max_output_tokens=16000,
+        ),
     )
+
+
+# The free quota is counted per model, so when one is used up, busy or gone, the next one can still answer.
+TRY_NEXT_MODEL = {404, 429, 500, 503, 504}
+
+
+def _ask(photos, crop):
+    for model in settings.AI_CHECKER_MODELS:
+        try:
+            return _ask_gemini(model, photos, crop)
+        except errors.APIError as e:
+            if e.code not in TRY_NEXT_MODEL:
+                raise
+            logger.warning("%s could not answer (%s)", model, e.code)
+            last = e
+    raise last
 
 
 def _check(reading, chosen_crop):
@@ -160,25 +173,25 @@ def check_photos(photos, crop=None):
     if not is_configured():
         raise CheckerError("AI photo checker abhi chalu nahi hai. Tab tak symptoms wala finder use karein.")
     try:
-        response = _ask_claude(photos, crop)
-    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
-        logger.exception("Claude API key was rejected")
-        raise CheckerError("AI ki API key sahi nahi hai. Website admin .env file check karein.")
-    except anthropic.RateLimitError:
-        logger.exception("Claude API rate limit")
-        raise CheckerError("Abhi bahut log photo check kar rahe hain. 1 minute baad phir try karein.")
-    except anthropic.APIStatusError as e:
-        logger.exception("Claude API error")
-        if "credit balance" in str(e).lower():
-            raise CheckerError("AI ka credit khatam ho gaya hai. Website admin credit add karein.")
+        response = _ask(photos, crop)
+    except errors.APIError as e:
+        logger.exception("Gemini API error")
+        if e.code == 429:
+            raise CheckerError("Free AI ki limit abhi poori ho gayi hai. Thodi der baad ya kal phir try karein.")
+        if e.code in (401, 403) or "api key" in str(e).lower():
+            raise CheckerError("AI ki API key sahi nahi hai. Website admin .env file check karein.")
         raise CheckerError("AI service mein dikkat aayi. Thodi der baad phir try karein.")
-    except anthropic.APIConnectionError:
-        logger.exception("Claude API not reachable")
+    except httpx2.HTTPError:
+        logger.exception("Gemini API not reachable")
         raise CheckerError("AI se connection nahi hua. Internet check karke phir try karein.")
-    except (ValidationError, ValueError):
-        logger.exception("Claude answer did not match the format")
-        raise CheckerError("AI ka jawab adhoora aaya. Phir se try karein.")
-    if response.stop_reason != "end_turn" or response.parsed_output is None:
-        logger.error("Claude stopped with %s", response.stop_reason)
+
+    finish = response.candidates[0].finish_reason if response.candidates else None
+    if finish != types.FinishReason.STOP or not response.text:
+        logger.error("Gemini stopped with %s", finish)
         raise CheckerError("AI is photo ka jawab nahi de paya. Doosri saaf photo se try karein.")
-    return _check(response.parsed_output, crop)
+    try:
+        reading = PhotoReading.model_validate_json(response.text)
+    except ValidationError:
+        logger.exception("Gemini answer did not match the format")
+        raise CheckerError("AI ka jawab adhoora aaya. Phir se try karein.")
+    return _check(reading, crop)

@@ -147,6 +147,8 @@ from django.contrib.messages import constants as message_constants
 MESSAGE_TAGS = {message_constants.ERROR: 'error'}
 
 # AI photo checker (diagnosis/ai_checker.py)
-ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '').strip()
-AI_CHECKER_MODEL = os.environ.get('AI_CHECKER_MODEL', 'claude-opus-5-6')
-AI_CHECKER_DAILY_LIMIT = int(os.environ.get('AI_CHECKER_DAILY_LIMIT', '10'))  # photo checks per user in 24 hours
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
+# Tried in this order. Both are on Gemini's free tier.
+AI_CHECKER_MODELS = [m.strip() for m in os.environ.get(
+    'AI_CHECKER_MODELS', 'gemini-4-hydrogen,gemini-3.8-flash').split(',') if m.strip()]
+AI_CHECKER_DAILY_LIMIT = int(os.environ.get('AI_CHECKER_DAILY_LIMIT', '5'))  # photo checks per user in 24 hours
