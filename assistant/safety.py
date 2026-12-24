@@ -133,6 +133,15 @@ def remove_card_talk(text):
     return _drop(text, lambda s: _CARD_TALK.search(s) and not _OTHER_CARDS.search(s), "")
 
 
+_DRAINING = re.compile(r"drain|nikas|nikaal|निकास|निकाल|निचरा|water ?logg|jal ?-?bh?a?ra|जल ?-?भराव|जलजमाव", re.I)
+_WATER = re.compile(r"paani|pani\b|water|drain|jal\b|jal ?-?bh|पानी|पाणी|पाण्या|जल", re.I)
+
+
+def remove_draining(text):
+    """Paddy stands in water, and draining it makes diseases such as blast worse."""
+    return _drop(text, lambda s: _DRAINING.search(s) and _WATER.search(s), "")
+
+
 _MEDICINE = re.compile(r"\bdawa|medicine|fungicide|chemical|दवा|औषध|फफूंदनाशक|बुरशीनाशक", re.I)
 _REFERRAL = re.compile(r"\bkvk\b|krishi vig|call cent|1800|कृषि विज्ञान|कृषी विज्ञान|केवीके|कॉल सेंटर", re.I)
 

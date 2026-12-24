@@ -17,7 +17,7 @@ from pydantic import BaseModel, ValidationError
 
 from catalog.models import Product
 from diagnosis.models import Crop, Disease
-from .safety import URGENT, URGENT_CALLS, CARD_NOTE, remove_card_talk, remove_doses, remove_medicine_referral, remove_medicines
+from .safety import URGENT, URGENT_CALLS, CARD_NOTE, remove_card_talk, remove_doses, remove_draining, remove_medicine_referral, remove_medicines
 
 logger = logging.getLogger(__name__)
 
@@ -205,10 +205,14 @@ def _clean(a, asked, lang):
                   .values_list("slug", flat=True))
     products = [p.slug for p in asked] + [s for s in a.product_ids if s in allowed]
     speak_lang = "hi" if lang == "hinglish" else lang
-    has_medicine = on_topic and a.farmer_named_problem and Disease.objects.filter(slug__in=a.problem_ids[:3]).exists()
+    problems = Disease.objects.filter(slug__in=a.problem_ids[:3])
+    has_medicine = on_topic and a.farmer_named_problem and problems.exists()
+    paddy = problems.filter(crop__slug="paddy").exists()
 
     def tidy(text, text_lang):
         text = remove_doses(remove_medicines(remove_card_talk(text.strip()), words, text_lang), text_lang)
+        if paddy:
+            text = remove_draining(text)
         return f"{remove_medicine_referral(text)}\n{CARD_NOTE[text_lang]}".strip() if has_medicine else text
 
     # The voice for English can't read Devanagari, so the written answer is read out when the script is wrong.
