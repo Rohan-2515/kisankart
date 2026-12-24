@@ -148,9 +148,32 @@ Google may use the photos to improve its products, and the page tells farmers so
 | Shop (approved) | `kisanagro`, `punjabkhad` | /accounts/login/shop/ |
 | Shop (waiting for approval) | `jaikisan` | /accounts/login/shop/ |
 
-Demo shops, their prices and stock are made up for testing. Change the passwords
-before putting the site online. To load only the real catalog and diseases without
+Demo shops, their prices and stock are made up for testing, and the site marks them as Demo. These passwords
+are only for your own computer: the live site never uses them. To load only the real catalog and diseases without
 demo accounts, run `python manage.py seed_kisankart --no-demo`.
+
+## Put it online for free
+
+The site runs on Render (free web service) with a free Neon Postgres database.
+
+1. Neon: create a project in the Singapore region and copy its connection string.
+2. Render: New > Web Service > this repository. Region Singapore, instance type Free, health check path `/healthz`.
+   Build command `./build.sh`. Start command:
+   `gunicorn config.wsgi --worker-class gthread --workers 1 --threads 8 --timeout 120`
+3. Add these environment variables in Render, never in the code:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string |
+| `DJANGO_SECRET_KEY` | a long random text |
+| `ADMIN_PASSWORD` | your own admin password, at least 12 characters |
+| `GEMINI_API_KEY` | key from Google AI Studio |
+
+The first deploy loads the catalog and the demo shops and creates the user `admin`. Later deploys leave the data alone;
+set `RELOAD_CATALOG=1` for one deploy to load a changed `catalog/seed_data.py` (this overwrites edits to the catalog).
+Uploaded photos are kept in the database, because Render's free disk is wiped at every restart.
+A free site sleeps after 15 minutes without visitors, and the next visit then takes about a minute.
+Set `SHOW_DEMO_NOTICE=0` after removing the demo shops.
 
 ## Products and images
 
