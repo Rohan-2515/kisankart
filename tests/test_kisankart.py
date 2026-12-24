@@ -1,4 +1,5 @@
 from decimal import Decimal
+from io import StringIO
 
 from django.core.management import call_command
 from django.test import TestCase
@@ -16,7 +17,7 @@ PW = "kisan@123"
 class SeededTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed_kisankart", verbosity=0, stdout=open("/dev/null", "w"))
+        call_command("seed_kisankart", verbosity=0, stdout=StringIO())
 
 
 class SeedTests(SeededTestCase):
@@ -34,7 +35,7 @@ class SeedTests(SeededTestCase):
 
     def test_seed_is_idempotent(self):
         before = (Product.objects.count(), Disease.objects.count(), Listing.objects.count())
-        call_command("seed_kisankart", verbosity=0, stdout=open("/dev/null", "w"))
+        call_command("seed_kisankart", verbosity=0, stdout=StringIO())
         self.assertEqual(before, (Product.objects.count(), Disease.objects.count(), Listing.objects.count()))
 
 
