@@ -7,7 +7,7 @@ from google.genai import errors
 
 from assistant import bot
 from assistant.models import ChatMessage
-from assistant.safety import DOSE_NOTE, remove_doses, urgent_kind
+from assistant.safety import DOSE_NOTE, MEDICINE_NOTE, remove_doses, urgent_kind
 from catalog.models import Product
 from diagnosis.models import Disease
 
@@ -92,10 +92,30 @@ class ChatTests(SeededTestCase):
         self.assertEqual(r["link"]["url"], reverse("diagnosis:photo_check"))
 
     def test_product_card_uses_database(self):
-        p = Product.objects.first()
+        p = Product.objects.exclude(category__slug__in=bot.MEDICINES).first()
         r = self.ask(product_ids=[p.slug, "fake"], answer="Ye sahi hai. 2 ml per litre dein.").json()
         self.assertEqual([(x["name"], x["dose"]) for x in r["products"]], [(str(p), p.dosage)])
         self.assertNotIn("2 ml", r["text"])
+
+    def test_ai_cannot_recommend_a_medicine(self):
+        blast = Disease.objects.get(slug="paddy-blast")
+        r = self.ask(problem_ids=[blast.slug], farmer_named_problem=True, product_ids=["rallis-ergon"],
+                     answer="Ergon spray karein. Paani kam rakhein.", speak="हेक्साकोनाज़ोल डालें। पानी कम रखें।").json()
+        self.assertEqual(r["products"], [])
+        self.assertEqual(r["text"], f"Paani kam rakhein.\n{MEDICINE_NOTE['hinglish']}")
+        self.assertEqual(r["speak"], f"पानी कम रखें।\n{MEDICINE_NOTE['hi']}")
+        self.assertTrue(r["problems"][0]["medicines"])
+        self.assertNotIn("rallis-ergon", self.ai.call_args.args[2])
+
+    def test_medicine_the_farmer_asks_about_is_shown(self):
+        r = self.ask("Ergon kis kaam aata hai?", answer="Ergon ki jaankari neeche card mein hai.").json()
+        self.assertEqual([p["name"] for p in r["products"]], ["Tata Rallis Ergon"])
+        self.assertIn("Ergon", r["text"])
+
+    def test_spoken_text_in_english_letters_tries_next_model(self):
+        wrong = answer(speak="Subah paani dein.")
+        self.assertEqual(self.ask(result=[wrong, answer()]).json()["speak"], "सुबह पानी दें।")
+        self.assertEqual(self.ask(result=[wrong, api_error(429)]).status_code, 200)
 
     def test_emergency_needs_no_login_or_ai(self):
         self.client.logout()

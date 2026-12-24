@@ -4,6 +4,7 @@ The AI writes general farming advice. It only points at problems and products by
 prices on the cards come from the database, and any dose the AI writes itself is removed (safety.py).
 """
 import logging
+import re
 from typing import List, Literal
 
 import httpx2
@@ -16,10 +17,20 @@ from pydantic import BaseModel, ValidationError
 
 from catalog.models import Product
 from diagnosis.models import Crop, Disease
-from .safety import URGENT, URGENT_CALLS, remove_doses
+from .safety import URGENT, URGENT_CALLS, remove_doses, remove_medicines
 
 logger = logging.getLogger(__name__)
 
+MEDICINES = ("fungicide", "bactericide")  # categories the AI may not recommend itself
+
+# Words in our medicines' names that also have an ordinary meaning in an answer.
+COMMON_WORDS = set("""action aluminium bactericidal benzene complexed contact copper cursor delight dhanuka drench dressing
+experience foliar fungicide lustre melody methyl multisite spectrum sulphate supplies systemic""".split())
+# Well-known medicines that we do not sell. "saaf" is left out because it also means clean.
+OTHER_MEDICINES = set("""tricyclazole isoprothiolane chlorothalonil metalaxyl ridomil bavistin amistar validamycin
+imidacloprid confidor chlorpyrifos chlorpyriphos emamectin coragen chlorantraniliprole monocrotophos profenofos
+cypermethrin lambda thiamethoxam acetamiprid fipronil spinosad acephate dimethoate glyphosate paraquat atrazine
+pendimethalin roundup""".split())
 HISTORY = 8  # earlier messages sent along, so that "aur iske liye?" is understood
 LANGUAGE_NAMES = {
     "hinglish": "Hinglish (simple Hindi written in English letters)",
@@ -59,15 +70,17 @@ Answer every farming question: sowing, seed, soil, water, weeds, insects, diseas
 animals, weather care, government schemes, and how to use this website. Say clearly what to do and what not to do.
 
 answer: in the language asked for below. Start with the direct answer. Use at most 6 short sentences, or short steps \
-on separate lines. Plain text only, no markdown, no emojis. If you need one fact to answer well (crop, crop age, \
-irrigated or not, state), give what you can and ask for that one fact at the end.
-speak: the same answer to be read aloud, at most 4 short sentences. For Hinglish and Hindi write it in Devanagari \
-Hindi, for Marathi in Devanagari Marathi, for English in English.
+on separate lines. Plain text only, no markdown, no emojis. Always give at least two things to do now, even when the \
+cause is unclear: what to check, and safe steps that help in every case. If one more fact would help (crop age, \
+irrigated or not, state), ask for only that, in the last sentence.
+speak: the same answer to be read aloud, at most 4 short sentences. A Hindi or Marathi voice reads it and cannot read \
+English letters, so for Hinglish, Hindi and Marathi write every word in Devanagari script. For English, use English.
 
 Rules that protect the farmer:
 - Never state a dose, quantity, concentration or number of bags of any fertiliser, fungicide, insecticide or other \
 chemical. The website shows the amount itself from the product label. You may say when and how to apply.
-- Name a branded product only if it is in the product list, and give its id in product_ids. For insects and weeds the \
+- Never name a fungicide, bactericide, insecticide or herbicide, by brand or by ingredient, in any script. When the farmer names a disease, the website adds the right medicine and dose as a card below your answer: say "neeche card mein dekhein" in the farmer's language and explain care, timing and prevention.
+- Fertilisers may be named only if they are in the product list; give the id in product_ids. For insects and weeds the \
 shop sells nothing, so explain non-chemical control and send the farmer to the Kisan Call Centre, 1800-180-1551 \
 (6 am to 10 pm, free), or the nearest KVK for the right chemical.
 - problem_ids: ids from the problem list that fit what the farmer describes, best first, at most 3. Copy ids exactly. \
@@ -98,8 +111,9 @@ def _site_data():
         for d in crop.diseases.all():
             signs = "; ".join(s.text for s in d.symptoms.all())
             lines.append(f"{d.slug} | {crop.name} | {d.name} {d.hindi_name} | {signs}")
-    lines.append("\nPRODUCT LIST (id | product | type | contains | crops)")
-    for p in Product.objects.filter(is_active=True).select_related("brand", "category"):
+    lines.append("\nPRODUCT LIST: fertilisers (id | product | type | contains | crops)")
+    fertilisers = Product.objects.filter(is_active=True).exclude(category__slug__in=MEDICINES)
+    for p in fertilisers.select_related("brand", "category"):
         lines.append(f"{p.slug} | {p} {p.grade} | {p.category.name} | {p.composition} | {p.suitable_crops}")
     return "\n".join(lines)
 
@@ -128,10 +142,15 @@ def ask(question, earlier, lang):
     instructions = f"{INSTRUCTIONS}{_site_data()}\n\nWrite answer and next_questions in {LANGUAGE_NAMES[lang]}."
 
     # Each free model has its own daily quota, so a used-up or busy one hands over to the next.
-    busy = False
+    busy, spare = False, None
     for model in settings.CHATBOT_MODELS:
         try:
-            return _clean(_generate(model, contents, instructions), lang)
+            reply = _generate(model, contents, instructions)
+            text, data = _clean(reply, question, lang)
+            if lang == "en" or data.get("urgent") or _is_devanagari(data["speak"]):
+                return text, data
+            logger.warning("Gemini %s wrote the spoken text in English letters", model)
+            spare = spare or (text, data)
         except errors.APIError as e:
             logger.warning("Gemini %s failed: %s %s", model, e.code, e.status)
             if e.code in (401, 403) or "API_KEY_INVALID" in str(e.details):
@@ -141,24 +160,49 @@ def ask(question, earlier, lang):
             logger.warning("Gemini %s gave an unusable answer", model)
         except httpx2.HTTPError:
             logger.exception("Gemini %s not reachable", model)
+    if spare:
+        return spare
     if busy:
         raise BotError("Free AI ki limit abhi poori ho gayi hai. Thodi der baad phir poochein, ya Kisan Call Centre "
                        "1800-180-1551 par call karein (subah 6 se raat 10, free).")
     raise BotError("Jawab nahi aa paya. Internet check karke phir poochein.")
 
 
-def _clean(a, lang):
+def _is_devanagari(text):
+    return len(re.findall(r"[\u0900-\u097f]", text)) > len(re.findall(r"[a-z]", text, re.I))
+
+
+def _asked_medicines(question):
+    """Medicines the farmer named themselves, so that "Contaf kya hai?" shows our card for it."""
+    medicines = Product.objects.filter(is_active=True, category__slug__in=MEDICINES)
+    return [p for p in medicines if re.search(rf"\b{re.escape(p.name)}\b", question, re.I)]
+
+
+def _medicine_words():
+    """Names the AI may not use: our brands and ingredients (longer words only) and other common medicines."""
+    rows = Product.objects.filter(category__slug__in=MEDICINES).values_list("name", "composition")
+    words = {w.lower() for name, contains in rows for w in re.findall(r"[A-Za-z]{5,}", f"{name} {contains}")}
+    return (words | OTHER_MEDICINES) - COMMON_WORDS
+
+
+def _clean(a, question, lang):
     if a.kind in URGENT:
         return URGENT[a.kind][lang], {"urgent": a.kind, "lang": lang}
     if not a.answer.strip():
         raise ValueError("empty answer")
     on_topic = a.kind != "off_topic"
-    return remove_doses(a.answer.strip(), lang), {
+    asked = _asked_medicines(question)
+    words = _medicine_words() - {w.lower() for p in asked for w in re.findall(r"[A-Za-z]{5,}", f"{p.name} {p.composition}")}
+    allowed = set(Product.objects.filter(slug__in=a.product_ids).exclude(category__slug__in=MEDICINES)
+                  .values_list("slug", flat=True))
+    products = [p.slug for p in asked] + [s for s in a.product_ids if s in allowed]
+    speak_lang = "hi" if lang == "hinglish" else lang
+    return remove_doses(remove_medicines(a.answer.strip(), words, lang), lang), {
         "lang": lang,
-        "speak": remove_doses(a.speak.strip(), "hi" if lang == "hinglish" else lang),
+        "speak": remove_doses(remove_medicines(a.speak.strip(), words, speak_lang), speak_lang),
         "problems": a.problem_ids[:3] if on_topic else [],
         "named": a.farmer_named_problem,
-        "products": a.product_ids[:3] if on_topic else [],
+        "products": products[:3] if on_topic else [],
         "page": a.page,
         "next": [q.strip()[:120] for q in a.next_questions if q.strip()][:3],
     }

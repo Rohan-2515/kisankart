@@ -88,18 +88,38 @@ def _has_dose(sentence):
     return _SMALL_DOSE.search(sentence) or (_BIG_DOSE.search(sentence) and _INPUT.search(sentence))
 
 
-def remove_doses(text, lang):
-    """Drop sentences where the AI states an amount of medicine or fertiliser."""
+# Ingredient names in Devanagari, by their usual endings.
+_HINDI_MEDICINE = re.compile(r"[ाो]ज़?ोल|[ाो]ज़?ेब|डाज़?िम|स्ट्रोब[िी]न|कॉपर ऑक्सी|ट्राइसाइक्ल|मेटालैक्स|स्ट्रेप्टो")
+
+MEDICINE_NOTE = {
+    "hinglish": "Dawa sirf website ke card ya KVK ki salah se chunein.",
+    "hi": "दवा सिर्फ वेबसाइट के कार्ड या KVK की सलाह से चुनें।",
+    "mr": "औषध फक्त वेबसाइटवरील कार्ड किंवा KVK च्या सल्ल्याने निवडा.",
+    "en": "Choose a medicine only from the website card or on KVK advice.",
+}
+
+
+def _drop(text, unwanted, note):
     lines, dropped = [], False
     for line in text.split("\n"):
         parts = [p for p in _SENTENCE.split(line) if p]
-        kept = [p for p in parts if not _has_dose(p)]
+        kept = [p for p in parts if not unwanted(p)]
         if len(kept) < len(parts):
             dropped = True
             line = " ".join(kept)
             if not line:
                 continue
         lines.append(line)
-    if not dropped:
-        return text
-    return "\n".join(lines + [DOSE_NOTE[lang]])
+    return "\n".join(lines + [note]) if dropped else text
+
+
+def remove_doses(text, lang):
+    """Drop sentences where the AI states an amount of medicine or fertiliser."""
+    return _drop(text, _has_dose, DOSE_NOTE[lang])
+
+
+def remove_medicines(text, words, lang):
+    """Drop sentences where the AI names a medicine itself. words: lower-case names it may not use."""
+    def names_one(sentence):
+        return _HINDI_MEDICINE.search(sentence) or words & {w.lower() for w in re.findall(r"[A-Za-z]+", sentence)}
+    return _drop(text, names_one, MEDICINE_NOTE[lang])
