@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}AI photo check{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>AI photo check <span class="muted" style="font-weight:600">· फोटो से रोग पहचान</span></h1>
+<p class="muted">Patte ya fal ki photo daalein. AI batayega konsi bimari lagti hai aur kya karna chahiye.</p></div>
+<a class="btn" href="{% url 'diagnosis:finder' %}">Bina photo ke check karein</a></div>
+
+{% if not configured %}<p class="msg warning">AI photo checker abhi chalu nahi hai: API key set nahi hui. Setup README mein likha hai.</p>{% endif %}
+
+<div class="card card-pad" style="margin-bottom:24px">
+  <form method="post" enctype="multipart/form-data" data-photo-form>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">
+      <label for="id_photos">1. Photo chunein (1 se 3)</label>
+      <input type="file" name="photos" id="id_photos" accept="image/jpeg,image/png,image/webp" multiple required>
+      <div class="help">Sabse achha: ek photo bimar hisse ki paas se, ek patte ke neeche ki, aur ek poore paudhe ki.</div>
+      {{ form.photos.errors }}
+      <div class="photo-row" data-photo-preview></div>
+    </div>
+    <div class="field">
+      <label for="id_crop">2. Fasal chunein</label>
+      {{ form.crop }}
+      <div class="help">Fasal batane se jawab zyada sahi aata hai.</div>
+      {{ form.crop.errors }}
+    </div>
+    <button class="btn btn-primary btn-lg" {% if not configured or not left %}disabled{% endif %}>Bimari check karein</button>
+    <span class="muted small" style="margin-left:10px">Aaj {{ left }} check baaki</span>
+    <p class="muted" data-photo-wait hidden style="margin:14px 0 0">AI photo dekh raha hai. Ek minute tak lag sakta hai, page band na karein.</p>
+  </form>
+</div>
+
+<p class="notice">AI photo dekh kar andaza deta hai, ye lab test nahi hai aur galat bhi ho sakta hai. Photo jaanch ke liye Anthropic (Claude AI) ko bheji jaati hai aur aapke account mein save hoti hai.</p>
+
+{% if recent %}
+<div class="card" style="margin-top:24px">
+  <div class="card-head"><h3>Aapke pichle photo check</h3></div>
+  <div class="table-wrap"><table><tbody>
+  {% for c in recent %}<tr><td>{{ c.crop.emoji }} {{ c.crop.name|default:"Fasal pata nahi" }}</td><td><a href="{% url 'diagnosis:photo_result' c.pk %}">{% if c.top_disease %}{{ c.top_disease.name }}{% if not c.sure %} (pakka nahi){% endif %}{% else %}{{ c.get_outcome_display }}{% endif %}</a></td><td class="muted small">{{ c.created_at|date:"d M, H:i" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}

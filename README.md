@@ -10,6 +10,7 @@ A Django website where farmers find out what is wrong with their crop and buy th
 | Home page (2 scroll sections: hero + portal picker) | `/` |
 | Branded product catalog with official product photos | `/fertilizers/` |
 | Crop disease finder (22 crops incl. 10 fruits, 79 diseases and deficiencies) | `/disease-finder/` |
+| AI photo check: photo of a leaf or fruit, get the problem and what to do (login needed) | `/disease-finder/photo/` |
 | Disease library | `/disease-finder/library/` |
 | Farmer registration and login | `/accounts/register/farmer/`, `/accounts/login/farmer/` |
 | Fertilizer shop registration (with dealer licence) and login | `/accounts/register/shop/`, `/accounts/login/shop/` |
@@ -44,6 +45,20 @@ flowchart LR
    from several shops becomes one order per shop.
 5. Follows the order, and can cancel it while it is still pending. Cancelling puts the stock back.
 
+### AI photo check
+
+1. The farmer uploads 1 to 3 photos and, if known, picks the crop.
+2. `diagnosis/ai_checker.py` shrinks the photos, removes location data and sends them to Claude
+   (`claude-opus-5-6`) with the list of problems in our database.
+3. Claude may only pick from that list, or say "healthy", "something else" or "can't tell".
+   Answers that don't match our data are dropped.
+4. If Claude is sure, the page shows step by step advice and products in 3 levels. If it is not sure, the
+   farmer first compares the signs of the possible problems. No product is shown for problems outside the list.
+
+Products, doses and steps never come from the AI. They come from the database and `diagnosis/treatment.py`.
+No AI is right every time, so the page always says that the answer is an estimate and points to the KVK.
+Every check is kept in `/django-admin/` under Photo checks, with its photos.
+
 ### Fertilizer shop
 
 1. Registers with its fertilizer dealer licence number. Farmers can't see the shop until an admin approves it.
@@ -66,7 +81,7 @@ explains = matched signs / all signs the farmer ticked
 score    = 100 x (0.6 x coverage + 0.4 x explains)
 ```
 
-It is a rule-based score, not machine learning, and it gives guidance rather than a lab diagnosis.
+This score is rule-based, not AI, and it gives guidance rather than a lab diagnosis.
 
 ## Project structure
 
@@ -74,7 +89,7 @@ It is a rule-based score, not machine learning, and it gives guidance rather tha
 |---|---|---|
 | `accounts` | Three roles, separate logins and registration | `User`, `Shop` |
 | `catalog` | Branded products and each shop's offers | `Brand`, `Category`, `Product`, `Listing` |
-| `diagnosis` | Crops, symptoms, diseases, scoring | `Crop`, `Symptom`, `Disease`, `Recommendation`, `DiagnosisLog` |
+| `diagnosis` | Crops, symptoms, diseases, scoring | `Crop`, `Symptom`, `Disease`, `Recommendation`, `DiagnosisLog`, `PhotoCheck` |
 | `orders` | Cart, checkout, order stages | `Order`, `OrderItem` |
 | `core` | Home page, dashboards, admin panel, seed command | none |
 
@@ -92,6 +107,17 @@ python manage.py runserver
 ```
 
 Open http://127.0.0.1:8000
+
+### Turn on the AI photo check
+
+The rest of the site works without this.
+
+1. Make an API key at https://platform.claude.com and buy credit there. The API is paid per photo check.
+2. Copy `.env.example` to `.env` in the project folder and paste the key after `ANTHROPIC_API_KEY=`.
+3. Restart `python manage.py runserver`.
+
+`.env` is ignored by git. Never put the key in the code or on GitHub.
+Each user gets 10 checks in 24 hours; change it with `AI_CHECKER_DAILY_LIMIT` in `.env`.
 
 ### Demo accounts (password for all: `kisan@123`)
 
@@ -143,7 +169,7 @@ are treated with fungicides, because fertiliser alone does not cure them.
 ## Tests
 
 ```bash
-python manage.py test tests
+python manage.py test tests     # the AI is faked, so tests cost nothing
 ```
 
 ## Before putting it online

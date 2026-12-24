@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block title %}AI photo result{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Photo ka result</h1><p class="muted">{% if check.crop %}{{ check.crop.emoji }} {{ check.crop.name }} · {% endif %}{{ check.created_at|date:"d M Y, H:i" }}</p></div>
+<a class="btn btn-primary" href="{% url 'diagnosis:photo_check' %}">Nayi photo check karein</a></div>
+
+<div class="card card-pad" style="margin-bottom:22px">
+  <div class="photo-row">{% for p in check.photos.all %}<img src="{{ p.image.url }}" alt="Aapki photo {{ forloop.counter }}">{% endfor %}</div>
+  {% if check.details.observation %}<p style="margin:14px 0 0"><b>AI ne kya dekha:</b> {{ check.details.observation }}</p>{% endif %}
+</div>
+
+{% if check.details.crop_mismatch %}<p class="msg warning">Aapne jo fasal chuni thi, photo usse alag lag rahi hai. AI ko ye {{ check.crop.name }} lagti hai.</p>{% endif %}
+
+{% if main %}
+<div class="card result">
+  <div class="card-pad">
+    <span class="pill{% if main.disease.cause == 'fungal' %} violet{% else %} yellow{% endif %}">{{ main.disease.get_cause_display }}</span>
+    {% if severity_label %}<span class="pill grey">{{ severity_label }}</span>{% endif %}
+    <h2 style="margin-top:10px">{{ main.disease.name }} <span class="muted" style="font-weight:500">{{ main.disease.hindi_name }}</span></h2>
+    <p>{{ main.disease.description }}</p>
+    {% if main.signs %}<p style="margin:0"><b>Kyun:</b> {{ main.signs }}</p>{% endif %}
+  </div>
+  <div class="card-head" style="border-top:1px solid var(--line)"><h3>Ab kya karein</h3></div>
+  <ol class="todo">{% for s in steps %}<li><b>{{ s.title }}</b><br>{{ s.text }}</li>{% endfor %}</ol>
+  <div class="card-head" style="border-top:1px solid var(--line)"><h3>Is bimari ke products</h3></div>
+  {% include "includes/rec_tiers.html" %}
+</div>
+{% elif candidates %}
+<div class="card result">
+  <div class="card-pad"><h2>AI ko poora yakeen nahi hai</h2>
+  <p style="margin:0">Dawa kharidne se pehle neeche ke nishaan apne paudhe se milayein. Jo bimari sabse zyada mile, uska ilaaj kholein.</p></div>
+  {% for c in candidates %}
+  <div class="card-pad" style="border-top:1px solid var(--line)">
+    <span class="pill grey">{% if c.confidence == "low" %}Kam sambhavna{% else %}Ho sakta hai{% endif %}</span>
+    <h3 style="margin-top:8px">{{ c.disease.name }} <span class="muted" style="font-weight:500">{{ c.disease.hindi_name }}</span></h3>
+    {% if c.signs %}<p style="margin:0 0 8px">{{ c.signs }}</p>{% endif %}
+    <ul>{% for s in c.disease.symptoms.all %}<li>{{ s.text }} <span class="muted">({{ s.hindi_text }})</span></li>{% endfor %}</ul>
+    <a class="btn btn-sm" href="{% url 'diagnosis:disease' c.disease.slug %}">Nishaan milte hain, ilaaj dekhein</a>
+  </div>
+  {% endfor %}
+</div>
+{% elif check.outcome == "healthy" %}
+<div class="card card-pad result"><h2>Photo mein koi bimari nahi dikhi</h2><p style="margin:0">Abhi kisi spray ki zaroorat nahi lagti. Paudhe par nazar rakhein aur naya nishaan dikhe to phir photo daalein.</p></div>
+{% elif check.outcome == "other_problem" %}
+<div class="card card-pad result"><h2>Ye problem hamari list mein nahi hai</h2><p>{{ check.details.other_problem }}</p><p style="margin:0">Galat dawa se bachne ke liye hum yahan product nahi bata rahe. Paudha apne KVK ya krishi adhikari ko dikhayein.</p></div>
+{% else %}
+<div class="card card-pad result"><h2>Is photo se bimari pakki nahi hui</h2><p>{{ check.details.photo_problem }}</p><p style="margin:0">Din ki roshni mein, paas se saaf photo lekar phir try karein, ya <a href="{% url 'diagnosis:finder' %}">nishaan chun kar check karein</a>.</p></div>
+{% endif %}
+
+{% if not main and check.details.better_photo_tip %}<p class="msg"><b>Behtar photo ke liye:</b> {{ check.details.better_photo_tip }}</p>{% endif %}
+<p class="notice">Ye AI ka andaza hai, lab test nahi. Mehenga spray karne se pehle apne KVK ya krishi adhikari se pooch lein. Kisan Call Centre: 1800-180-1551.</p>
+{% endblock %}

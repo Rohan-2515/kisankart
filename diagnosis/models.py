@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -82,3 +84,37 @@ class DiagnosisLog(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class PhotoCheck(models.Model):
+    """One AI photo check. The page is rebuilt from this row, so opening it again costs nothing."""
+    class Outcome(models.TextChoices):
+        LISTED = "listed_problem", "Problem found"
+        HEALTHY = "healthy", "Healthy"
+        OTHER = "other_problem", "Problem outside our list"
+        UNCLEAR = "cannot_tell", "Could not tell"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="photo_checks")
+    crop = models.ForeignKey(Crop, on_delete=models.SET_NULL, null=True, blank=True)
+    top_disease = models.ForeignKey(Disease, on_delete=models.SET_NULL, null=True, blank=True)
+    outcome = models.CharField(max_length=20, choices=Outcome.choices)
+    sure = models.BooleanField(default=False, help_text="AI was sure enough to show treatment directly")
+    severity = models.CharField(max_length=10, blank=True)
+    details = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_outcome_display()} ({self.created_at:%d %b %Y})"
+
+
+def _photo_path(instance, filename):
+    return f"crop-photos/{uuid.uuid4().hex}.jpg"
+
+
+class CheckedPhoto(models.Model):
+    check_run = models.ForeignKey(PhotoCheck, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to=_photo_path)

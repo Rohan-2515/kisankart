@@ -15,6 +15,10 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Private values such as the AI key live in the .env file, which is never committed.
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR / '.env')
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -141,3 +145,8 @@ LOGOUT_REDIRECT_URL = 'core:home'
 
 from django.contrib.messages import constants as message_constants
 MESSAGE_TAGS = {message_constants.ERROR: 'error'}
+
+# AI photo checker (diagnosis/ai_checker.py)
+ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '').strip()
+AI_CHECKER_MODEL = os.environ.get('AI_CHECKER_MODEL', 'claude-opus-5-6')
+AI_CHECKER_DAILY_LIMIT = int(os.environ.get('AI_CHECKER_DAILY_LIMIT', '10'))  # photo checks per user in 24 hours

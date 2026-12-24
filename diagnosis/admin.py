@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Crop, DiagnosisLog, Disease, Recommendation, Symptom
+from .models import CheckedPhoto, Crop, DiagnosisLog, Disease, PhotoCheck, Recommendation, Symptom
 
 
 class RecommendationInline(admin.TabularInline):
@@ -37,3 +37,15 @@ class DiseaseAdmin(admin.ModelAdmin):
 class DiagnosisLogAdmin(admin.ModelAdmin):
     list_display = ("crop", "top_disease", "user", "created_at")
     list_filter = ("crop",)
+
+
+class CheckedPhotoInline(admin.TabularInline):
+    model = CheckedPhoto
+    extra = 0
+
+
+@admin.register(PhotoCheck)
+class PhotoCheckAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "crop", "top_disease", "outcome", "sure", "severity", "user")
+    list_filter = ("outcome", "sure", "crop")
+    inlines = [CheckedPhotoInline]

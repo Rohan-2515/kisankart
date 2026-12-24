@@ -236,3 +236,10 @@ tr:last-child td{border-bottom:0}
 .tier-2 .tier-badge{background:#c77700}
 .tier-3 .tier-badge{background:var(--green)}
 .tier-note{font-size:13px;color:#5b6157}
+/* AI photo check */
+.photo-row{display:flex;flex-wrap:wrap;gap:10px}
+.photo-row img{width:150px;height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.photo-row:not(:empty){margin-top:4px}
+.todo{margin:0;padding:18px 22px 18px 44px;display:grid;gap:12px}
+.todo li::marker{font-weight:800;color:var(--green)}
+.btn:disabled{opacity:.5;cursor:not-allowed}

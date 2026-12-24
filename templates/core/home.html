@@ -10,6 +10,7 @@
       <p class="lead">Tick the signs you see on your crop. KisanKart tells you the likely disease or deficiency, recommends branded fertilisers and fungicides from IFFCO, Coromandel Gromor and Mahadhan, and shows which licensed shop near you has them.</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="{% url 'diagnosis:finder' %}">Find crop disease</a>
+        <a class="btn btn-yellow btn-lg" href="{% url 'diagnosis:photo_check' %}">📷 Check with a photo</a>
         <a class="btn btn-lg" href="{% url 'catalog:list' %}">Browse {{ stats.products }} fertilizers</a>
       </div>
       <p class="muted small">New here? <a href="{% url 'accounts:register_farmer' %}">Create a farmer account</a> or <a href="{% url 'accounts:register_shop' %}">register your fertilizer shop</a>.</p>

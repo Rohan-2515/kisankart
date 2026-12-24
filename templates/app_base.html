@@ -23,6 +23,7 @@
     {% else %}
       <a href="{% url 'core:farmer_dashboard' %}" class="{% if s == 'core:farmer_dashboard' %}active{% endif %}">Dashboard</a>
       <a href="{% url 'diagnosis:finder' %}" class="{% if s == 'diagnosis:finder' %}active{% endif %}">Find crop disease</a>
+      <a href="{% url 'diagnosis:photo_check' %}" class="{% if s == 'diagnosis:photo_check' or s == 'diagnosis:photo_result' %}active{% endif %}">AI photo check</a>
       <a href="{% url 'catalog:list' %}" class="{% if s == 'catalog:list' %}active{% endif %}">Browse fertilizers</a>
       <a href="{% url 'orders:cart' %}" class="{% if s == 'orders:cart' %}active{% endif %}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
       <a href="{% url 'orders:my_orders' %}" class="{% if s == 'orders:my_orders' %}active{% endif %}">My orders</a>

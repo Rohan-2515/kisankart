@@ -4,7 +4,7 @@
 <div class="page-head" style="{% if not user.is_authenticated %}margin-top:28px{% endif %}">
   <div><h1>Crop disease finder <span class="muted" style="font-weight:600">· फसल रोग पहचान</span></h1>
   <p class="muted">Pick your crop, tick what you see, and get the right branded product with dose.</p></div>
-  <a class="btn" href="{% url 'diagnosis:library' %}">Disease library</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-yellow" href="{% url 'diagnosis:photo_check' %}">📷 AI photo check</a><a class="btn" href="{% url 'diagnosis:library' %}">Disease library</a></div>
 </div>
 <div class="steps"><span class="{% if not crop %}on{% endif %}">1. Crop</span><span class="{% if crop and not results %}on{% endif %}">2. Symptoms</span><span class="{% if results is not None %}on{% endif %}">3. Treatment</span></div>
 

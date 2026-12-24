@@ -3,6 +3,7 @@
 {% for t in tiers %}
 <div class="tier tier-{{ t.grouper }}">
   <span class="tier-badge">{% if t.grouper == 1 %}1 · Sabse powerful{% elif t.grouper == 2 %}2 · Medium{% else %}3 · Mild / kam asar{% endif %}</span>
+  {% if suggested == t.grouper %}<span class="pill yellow">Aapki photo ke hisaab se</span>{% endif %}
   <span class="tier-note">{% if t.grouper == 1 %}Heavy attack ya bimari tezi se fail rahi ho{% elif t.grouper == 2 %}Moderate attack, ya strong spray ke baad doosra spray{% else %}Halki ya shuruaati bimari, aur bachav (preventive) spray{% endif %}</span>
 </div>
 {% for r in t.list %}{% include "includes/rec_row.html" %}{% endfor %}
