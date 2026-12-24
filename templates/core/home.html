@@ -1,71 +1,109 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Right fertilizer for the right crop problem{% endblock %}
 {% block body %}
-{% include "includes/messages.html" %}
-<section class="hero">
-  <div class="container">
-    <div>
-      <span class="pill yellow">Only genuine branded products</span>
-      <h1 style="margin-top:14px">Find what's wrong with your crop and buy the right fix from a verified shop.</h1>
-      <p class="lead">Tick the signs you see on your crop. KisanKart tells you the likely disease or deficiency, recommends branded fertilisers and fungicides from IFFCO, Coromandel Gromor and Mahadhan, and shows which licensed shop near you has them.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="{% url 'diagnosis:finder' %}">Find crop disease</a>
-        <a class="btn btn-yellow btn-lg" href="{% url 'diagnosis:photo_check' %}">📷 Check with a photo</a>
-        <a class="btn btn-lg" href="{% url 'catalog:list' %}">Browse {{ stats.products }} fertilizers</a>
-      </div>
-      <p class="muted small">New here? <a href="{% url 'accounts:register_farmer' %}">Create a farmer account</a> or <a href="{% url 'accounts:register_shop' %}">register your fertilizer shop</a>.</p>
-      <p style="margin-top:28px"><a class="scroll-hint" href="#portals">↓ Scroll to pick your portal</a></p>
-    </div>
-    <div class="hero-visual" aria-hidden="true">
-      <div class="hero-card main">
-        <img src="https://iffco-public-assets.s3.ap-south-1.amazonaws.com/s3fs-public/2025-10/DAP-18-46-0-category-page.png" alt="" referrerpolicy="no-referrer">
-        <div class="grade">18-46-0</div>
-        <b>IFFCO DAP, 50 kg bag</b>
-        <div style="display:flex;justify-content:space-between;border-top:2px solid #14231a;margin-top:10px;padding-top:8px;font-weight:600"><span>₹1,350 MRP</span><span>In stock</span></div>
-      </div>
-      <div class="hero-card diag">
-        <span class="part">Paddy · 2 signs ticked</span>
-        <h3 style="margin:6px 0">Blast (झोंका रोग)</h3>
-        <div class="meter"><i style="width:92%"></i></div>
-        <p class="small muted" style="margin:8px 0 0">Recommended: <b>Lancia</b> 500 g/acre</p>
-      </div>
-    </div>
-  </div>
-</section>
+<link rel="preload" href="{% static 'home3d/fonts/anek-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'home3d/home3d.css' %}">
+<main id="k3d" data-ch="0">
+  <canvas id="k3d-canvas" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"><svg viewBox="0 0 80 100" width="80" height="100"><path class="stem" d="M40 96C40 74 39 58 40 40"/><path class="lf l" d="M40 58C24 58 12 48 10 32c17 0 29 9 30 26z"/><path class="lf r" d="M40 44c0-17 11-28 30-30 0 18-12 30-30 30z"/></svg></div>
+  <div class="flash">{% include "includes/messages.html" %}</div>
 
-<section class="portals" id="portals">
-  <div class="container">
-    <h2>Pick your portal</h2>
-    <p class="sub">Farmers, fertilizer shops and the KisanKart admin each have their own login.</p>
-    <div class="portal-grid">
-      <div class="portal finder">
-        <span class="pill">No login needed</span>
-        <h3>Crop disease finder</h3>
-        <p>{{ stats.problems }} diseases and deficiencies across {{ stats.crops }} crops, each mapped to the branded products that treat them.</p>
-        <div class="links"><a class="btn btn-dark" href="{% url 'diagnosis:finder' %}">Start</a><a class="btn" href="{% url 'diagnosis:library' %}">Disease library</a></div>
+  <section class="ch c0" data-name="Sunrise">
+    <div class="stage"><div class="copy" data-in="-1 0.60">
+      <h1><span>Your crop is</span><span>trying to tell</span><span>you something.</span></h1>
+      <p class="hi" lang="hi">आपकी फ़सल कुछ कह रही है।</p>
+      <p class="lead">KisanKart reads the signs, names the problem, and shows the genuine product that treats it.</p>
+      <div class="acts"><a class="b b1" href="{% url 'diagnosis:finder' %}">Find crop disease</a><a class="b" href="{% url 'diagnosis:photo_check' %}">Check with a photo</a></div>
+    </div>
+    <p class="down" data-in="-1 0.3" aria-hidden="true"><i></i>Scroll to walk into the field</p></div>
+  </section>
+
+  <section class="ch c1" data-name="Morning">
+    <div class="stage">
+      <div class="copy mid" data-in="0.02 0.40"><h2><span>From the road,</span><span>every field looks fine.</span></h2></div>
+      <div class="copy" data-in="0.56 0.92"><h2><span>Trouble starts</span><span>on one leaf.</span></h2><p class="hi" lang="hi">परेशानी एक पत्ते से शुरू होती है।</p></div>
+    </div>
+  </section>
+
+  <section class="ch c2" data-name="Trouble">
+    <div class="stage">
+      <div class="copy" data-in="0.14 0.44"><h2><span>First, one</span><span>small spot.</span></h2></div>
+      <div class="copy" data-in="0.52 0.90"><h2><span>Then the leaf.</span><span>Then the field.</span></h2><p class="lead">{% if story %}{{ story.description }}{% endif %}</p></div>
+    </div>
+  </section>
+
+  <section class="ch c3" data-name="Reading the leaf">
+    <div class="stage">
+      <div class="hots" data-in="0.24 0.90">
+        <button class="hot" data-u="0.18" data-v="0.676" aria-pressed="false"><i></i><span>Ash-grey centre</span></button>
+        <button class="hot below" data-u="0.44" data-v="0.649" aria-pressed="false"><i></i><span>Dark brown edge</span></button>
+        <button class="hot" data-u="0.18" data-v="0.704" aria-pressed="false"><i></i><span>Pointed ends, like an eye</span></button>
       </div>
-      <div class="portal">
-        <span class="pill">Farmers</span>
-        <h3>Buy fertilizer</h3>
-        <p>Compare shop prices for the same branded product, order in a few taps and pay cash on delivery.</p>
-        <div class="links"><a class="btn btn-yellow" href="{% url 'accounts:login_farmer' %}">Farmer login</a><a class="btn" href="{% url 'accounts:register_farmer' %}">Register</a></div>
-      </div>
-      <div class="portal">
-        <span class="pill">Fertilizer shops</span>
-        <h3>Sell to farmers</h3>
-        <p>Register with your dealer licence. Once approved, set your prices and stock and receive orders.</p>
-        <div class="links"><a class="btn btn-yellow" href="{% url 'accounts:login_shop' %}">Shop login</a><a class="btn" href="{% url 'accounts:register_shop' %}">Register shop</a></div>
+      <div class="copy" data-in="0.12 0.90">
+        <h2><span>Read the leaf</span><span>like a doctor.</span></h2>
+        <p class="lead">Tap the three glowing points on the spot. <b><span data-found>0</span> of 3 found</b></p>
+        {% if story %}<div class="verdict" aria-live="polite">
+          <p class="vname">{{ story.crop.name }} {{ story.name|lower }} <span lang="hi">{{ story.hindi_name }}</span></p>
+          <p>{{ story.get_cause_display }}. {{ story.prevention }}</p>
+          <ul>{% for r in story_recs %}<li><a href="{{ r.product.get_absolute_url }}">{{ r.product.brand.name }} {{ r.product.name }}</a><span>{{ r.dose }}</span></li>{% endfor %}</ul>
+          <a class="b b1" href="{% url 'diagnosis:finder' %}?crop={{ story.crop.slug }}{% if story_sign %}&amp;s={{ story_sign.pk }}{% endif %}">Open this in the disease finder</a>
+        </div>{% endif %}
       </div>
     </div>
-    <div class="stat-strip">
-      <div><b>{{ stats.products }}</b><span>branded products</span></div>
-      <div><b>{{ stats.brands }}</b><span>manufacturers</span></div>
-      <div><b>{{ stats.shops }}</b><span>verified shops</span></div>
-      <div><b>{{ stats.problems }}</b><span>crop problems covered</span></div>
+  </section>
+
+  <section class="ch c4" data-name="Under the soil">
+    <div class="stage"><div class="copy" data-in="0.30 0.84">
+      <h2><span>Sometimes the</span><span>answer is below.</span></h2>
+      <p class="lead">A hungry crop can look like a sick one. Choose a nutrient and watch the roots take it in.</p>
+      <div class="nuts" role="group" aria-label="Nutrient">{% for n in nutrients %}<button class="nut {{ n.key }}" data-nut="{{ n.key }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ n.symbol }}<span class="vh"> {{ n.name }}</span></button>{% endfor %}</div>
+      {% for n in nutrients %}<div class="nutinfo" data-nutinfo="{{ n.key }}"{% if not forloop.first %} hidden{% endif %}>
+        <p class="vname">{{ n.name }} <span lang="hi">{{ n.hindi }}</span></p><p>When it is missing: {{ n.sign }}</p>
+        {% if n.product %}<a href="{{ n.product.get_absolute_url }}">{{ n.product.brand.name }} {{ n.product.name }}{% if n.product.grade %}, {{ n.product.grade }}{% endif %}</a>{% endif %}
+      </div>{% endfor %}
+    </div></div>
+  </section>
+
+  <section class="ch c5" data-name="The right product">
+    <div class="stage">
+      <div class="copy top" data-in="0.12 0.88"><h2><span>The right bag.</span><span>Never a fake one.</span></h2>
+        <p class="lead">{{ stats.products }} branded products from {{ stats.brands }} manufacturers. Drag to look around.</p></div>
+      <div class="ringwrap" data-in="0.02 0.98"><div class="ring">
+        {% for p in ring %}<a class="pc" href="{{ p.get_absolute_url }}"><span class="pimg"><img src="{{ p.photo }}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"><span class="tile">{{ p.tile_label }}</span></span><span class="pt"><b>{{ p.name }}</b><small>{{ p.brand.name }}</small></span></a>{% endfor %}
+      </div></div>
+      <div class="ringnav" data-in="0.12 0.88"><button class="b sq" data-spin="-1" aria-label="Previous product">←</button><a class="b" href="{% url 'catalog:list' %}">See all {{ stats.products }} products</a><button class="b sq" data-spin="1" aria-label="Next product">→</button></div>
     </div>
-    <div class="brand-row"><span class="pill">IFFCO</span><span class="pill">Coromandel Gromor</span><span class="pill">Mahadhan</span></div>
-    <p class="small" style="margin-top:28px;color:#9fb3a7">Admin? <a href="{% url 'accounts:login_admin' %}" style="color:#e3efe6">Admin login</a></p>
+  </section>
+
+  <section class="ch c6" data-name="Recovery">
+    <div class="stage">
+      <div class="copy mid" data-in="0.10 0.50"><h2><span>Right medicine.</span><span>Right dose. Right time.</span></h2></div>
+      <div class="copy mid" data-in="0.62 0.94"><h2><span>And the field</span><span>turns to gold.</span></h2><p class="hi" lang="hi">और खेत सोना बन जाता है।</p></div>
+    </div>
+  </section>
+
+  <section class="ch c7" id="portals" data-name="Harvest">
+    <div class="stage" data-in="0.2 9">
+      <h2 class="gh"><span>Choose your gate.</span></h2>
+      <div class="gates">
+        <div class="gate"><h3>I am a farmer</h3><p>Compare shop prices for the same product and pay cash on delivery.</p><a class="b b1" href="{% url 'accounts:login_farmer' %}">Farmer login</a><a class="t" href="{% url 'accounts:register_farmer' %}">Create an account</a></div>
+        <div class="gate"><h3>My crop is sick</h3><p>{{ stats.problems }} problems across {{ stats.crops }} crops. No login needed.</p><a class="b b1" href="{% url 'diagnosis:finder' %}">Start the finder</a><a class="t" href="{% url 'diagnosis:library' %}">Disease library</a></div>
+        <div class="gate"><h3>I run a shop</h3><p>Register with your dealer licence, set prices and stock, receive orders.</p><a class="b b1" href="{% url 'accounts:login_shop' %}">Shop login</a><a class="t" href="{% url 'accounts:register_shop' %}">Register your shop</a></div>
+      </div>
+      <p class="foot">© KisanKart. Product photos come from each manufacturer's official website. Always read the label before use. <a href="{% url 'accounts:login_admin' %}">Admin login</a></p>
+    </div>
+  </section>
+
+  <div class="hud">
+    <nav class="sunarc" aria-label="Story chapters">
+      <svg viewBox="0 0 120 62" width="120" height="62" aria-hidden="true"><path d="M10 56A50 46 0 0 1 110 56"/><path class="gr" d="M2 56H118"/><circle class="dot" r="6" cx="10" cy="56"/></svg>
+      <div class="stops"><button data-go="0"><span class="vh">Sunrise</span></button><button data-go="1.2"><span class="vh">Morning</span></button><button data-go="2.6"><span class="vh">Trouble</span></button><button data-go="3.35"><span class="vh">Reading the leaf</span></button><button data-go="4.5"><span class="vh">Under the soil</span></button><button data-go="5.4"><span class="vh">The right product</span></button><button data-go="6.3"><span class="vh">Recovery</span></button><button data-go="7.6"><span class="vh">Harvest</span></button></div>
+      <span class="name">Sunrise</span>
+    </nav>
+    <button class="soundbtn" aria-pressed="false">Sound</button>
   </div>
-</section>
+</main>
+<script type="module" src="{% static 'home3d/home3d.js' %}"></script>
 {% endblock %}
 {% block footer %}{% endblock %}
