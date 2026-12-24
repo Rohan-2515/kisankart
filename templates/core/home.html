@@ -5,6 +5,8 @@
 <link rel="preload" href="{% static 'home3d/fonts/anek-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'home3d/home3d.css' %}">
 <main id="k3d" data-ch="0">
+  {# pictures of the same farm: shown while the 3D loads, and instead of it where a browser can't draw it #}
+  <div class="poster" aria-hidden="true"></div>
   <canvas id="k3d-canvas" aria-hidden="true"></canvas>
   <div class="veil" aria-hidden="true"><svg viewBox="0 0 80 100" width="80" height="100"><path class="stem" d="M40 96C40 74 39 58 40 40"/><path class="lf l" d="M40 58C24 58 12 48 10 32c17 0 29 9 30 26z"/><path class="lf r" d="M40 44c0-17 11-28 30-30 0 18-12 30-30 30z"/></svg></div>
   <div class="flash">{% include "includes/messages.html" %}</div>
