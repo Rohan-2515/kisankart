@@ -180,3 +180,25 @@ python manage.py test tests     # the AI is faked, so tests cost nothing
 
 Set `DJANGO_SECRET_KEY` to a private value and `DJANGO_DEBUG=0`, limit `ALLOWED_HOSTS`
 in `config/settings.py` to your domain, and load data with `--no-demo`.
+
+## 3D home page
+
+The home page is a WebGL scroll story: sunrise over a paddy field, one leaf falling sick, reading the spots at night,
+the roots under the soil, the products, and the harvest. All shapes, light and sound are made in code, so there are no
+model files to download.
+
+- Page text and links: `templates/core/home.html`. Products, nutrients and the disease it follows: top of `core/views.py`.
+- Look of the page: `static/home3d/home3d.css`.
+- 3D code: `frontend/home3d/src/` (`env.js` has the camera path and the light, `field.js` the crop and sky, `plant.js`
+  the leaf, roots and gates, `post.js` the glow and lens blur).
+
+`static/home3d/home3d.js` is built from that folder, so the website runs without Node. To change the 3D code:
+
+```
+cd frontend/home3d
+npm install
+npm run build
+```
+
+It lowers its own quality on slower computers, holds still for people who ask their device for less motion, and shows the
+same text and links when WebGL is missing.
