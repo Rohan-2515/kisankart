@@ -32,7 +32,7 @@ export function buildSky(U) {
         float h1=.052*fbm(vec2(az*3.1+3.,1.))+.012, h2=.040*fbm(vec2(az*5.3+9.,4.))+.004;
         float tr=.012+.020*fbm(vec2(az*22.,7.))+.010*vn(vec2(az*95.,2.))*step(.45,vn(vec2(az*13.,5.)));
         float e=.0016;
-        vec3 dark=uAmb*vec3(.10,.17,.16);
+        vec3 dark=uAmb*vec3(.07,.21,.10);
         vec3 haze=skyCol(normalize(vec3(d.x,.02,d.z)));
         c=mix(c,mix(haze,uTop*.8+dark,.30),smoothstep(e,-e,d.y-h1));
         c=mix(c,mix(haze,uTop*.45+dark,.48),smoothstep(e,-e,d.y-h2));

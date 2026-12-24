@@ -39,13 +39,13 @@ export function buildTrees(U) {
     uniforms: U, side: THREE.DoubleSide,
     vertexShader: COMMON + VS + `attribute vec4 iP,iN;void main(){if(uPass>.5){gl_Position=vec4(2.,2.,2.,1.);return;}vU=position.xy;vR=iN.w;vN=iN.xyz;vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])),u=normalize(vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]));float a=iN.w*40.+sin(uTime*(.8+iN.w)+iP.x)*.08;vec2 q=vec2(cos(a)*position.x-sin(a)*position.y,sin(a)*position.x+cos(a)*position.y)*iP.w;
       vW=iP.xyz+r*q.x+u*q.y+vec3(sin(uTime*.7+iP.x*.2),0.,0.)*.05;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
-    fragmentShader: COMMON + VS + LIT + `void main(){float r=length(vU),a=atan(vU.y,vU.x);if(r>.32+.66*pow(abs(cos(a*3.5+vR*6.)),.55))discard;vec3 V=normalize(cameraPosition-vW);vec3 c=mix(vec3(.030,.058,.020),vec3(.070,.105,.034),vR)*(.55+.6*smoothstep(-1.,.9,vN.y));gl_FragColor=vec4(fogged(lit(c,normalize(vN),V),vW),1.);}`,
+    fragmentShader: COMMON + VS + LIT + `void main(){float r=length(vU),a=atan(vU.y,vU.x);if(r>.32+.66*pow(abs(cos(a*3.5+vR*6.)),.55))discard;vec3 V=normalize(cameraPosition-vW);vec3 c=mix(vec3(.022,.066,.018),vec3(.056,.124,.030),vR)*(.55+.6*smoothstep(-1.,.9,vN.y));gl_FragColor=vec4(fogged(lit(c,normalize(vN),V),vW),1.);}`,
   }));
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("aK", new THREE.Float32BufferAttribute(kind, 3)); g.setIndex(idx);
   const wood = new THREE.Mesh(g, new THREE.ShaderMaterial({
     uniforms: U, side: THREE.DoubleSide,
     vertexShader: COMMON + `attribute vec3 aK;varying vec3 vW,vN,vK;void main(){vK=aK;vN=normal;vW=position+aK.x*aK.z*aK.z*vec3(sin(uTime*.9+position.x),sin(uTime*1.2+position.z)*.6,0.)*.16;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
-    fragmentShader: COMMON + LIT + `varying vec3 vW,vN,vK;void main(){vec3 V=normalize(cameraPosition-vW);vec3 c=vec3(.060,.045,.034);if(vK.x>.5){if(abs(vK.y)>.07&&fract(vK.z*26.-abs(vK.y)*2.2)>.62)discard;c=vec3(.050,.082,.026);}gl_FragColor=vec4(fogged(lit(c,normalize(vN),V),vW),1.);}`,
+    fragmentShader: COMMON + LIT + `varying vec3 vW,vN,vK;void main(){vec3 V=normalize(cameraPosition-vW);vec3 c=vec3(.060,.045,.034);if(vK.x>.5){if(abs(vK.y)>.07&&fract(vK.z*26.-abs(vK.y)*2.2)>.62)discard;c=vec3(.040,.096,.024);}gl_FragColor=vec4(fogged(lit(c,normalize(vN),V),vW),1.);}`,
   }));
   crowns.frustumCulled = wood.frustumCulled = false; group.add(crowns, wood);
   return group;

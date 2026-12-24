@@ -31,7 +31,7 @@ body{background:var(--night);color:var(--rice)}
 
 /* chapters: tall empty sections to scroll through; their text is fixed and shown on cue */
 .ch{position:relative;height:260vh}
-.c0{height:260vh}.c1{height:330vh}.c2{height:330vh}.c3{height:230vh}.c4{height:300vh}.c5{height:360vh}.c6{height:360vh}.c7{height:310vh}.c8{height:330vh}.c9{height:280vh}
+.c0{height:400vh}.c1{height:640vh}.c2{height:430vh}.c3{height:230vh}.c4{height:300vh}.c5{height:360vh}.c6{height:360vh}.c7{height:310vh}.c8{height:330vh}.c9{height:280vh}
 .stage{position:fixed;inset:0 0 auto;height:100vh;height:100svh;overflow:clip;pointer-events:none}
 .copy{position:absolute;left:var(--pad);bottom:max(17vh,150px);width:min(620px,calc(100vw - 2*var(--pad)))}
 .copy::before{content:"";position:fixed;inset:0 30% 0 0;background:linear-gradient(90deg,rgba(7,9,8,.50),rgba(7,9,8,.24) 45%,transparent);z-index:-1;opacity:0;transition:opacity .9s}

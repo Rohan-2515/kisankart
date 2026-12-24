@@ -65,21 +65,26 @@ vec3 rind(vec3 p,float seed,float near,out float h){
 }
 `;
 export const GROUND = /* glsl */ `
+// 1 where the tractor has already turned the soil
+uniform vec3 uTrac;
+float tilled(vec2 p){return smoothstep(.3,-.3,p.x-uTrac.x+.9+(vn(p*3.)-.5)*.5);}
 // x = bare soil along the tree row, y = green strip, z = wet soil under the drip line, w = tilled lane in front
 vec4 plotMix(vec2 p){
   vec2 o=treeOff(p);float n=vn(p*1.7)*.35+vn(p*.31)*.4-.37;float dx=abs(o.x)+n*.55;
   float in1=smoothstep(2.0,1.2,p.y)*step(-197.5,p.y)*step(-53.,p.x)*step(p.x,48.6);
-  float lane=smoothstep(.9,1.5,p.y+n)*smoothstep(7.0,6.3,p.y+n);
-  float row=smoothstep(1.35,.85,dx)*in1;
+  float lane=smoothstep(1.62,1.18,abs(p.y-4.2)+n*.45)*tilled(p);
+  float row=smoothstep(1.05,.50,dx)*in1;
   float wet=exp(-pow(abs(o.x-.42+vn(vec2(p.y*.9,3.))*.10)/.26,2.))*(.35+.65*exp(-pow((fract(p.y/.75)-.5)*3.,2.)))*in1*smoothstep(1.,.2,p.y);
-  float green=in1*(1.-row)*(.55+.45*smoothstep(-.12,.12,n));
-  green*=1.-.75*smoothstep(.20,.08,abs(abs(abs(p.x)-2.25-4.5*floor(abs(p.x)/4.5))-.62)); // wheel tracks
+  float green=in1*(1.-row)*(.80+.20*smoothstep(-.12,.12,n));
+  green*=1.-.50*smoothstep(.20,.08,abs(abs(abs(p.x)-2.25-4.5*floor(abs(p.x)/4.5))-.62)); // wheel tracks
+  // a green verge on both sides of the tractor's strip
+  green=max(green,smoothstep(1.0,1.7,p.y+n*.5)*smoothstep(8.4,7.4,p.y)*(1.-lane)*(.82+.18*smoothstep(-.12,.12,n))*(1.-.7*smoothstep(.24,.08,abs(abs(p.y-4.2)-.70)+n*.3)));
   return vec4(row,green,wet,lane);
 }
 float yardGrass(vec2 p){
   float y=smoothstep(6.6,8.2,p.y)*(1.-smoothstep(120.,150.,p.y));float n=fbm(p*.35);
-  float path=smoothstep(1.5,.8,abs(p.y-9.4-1.2*sin(p.x*.09)+(vn(p*.8)-.5)));
-  float well=smoothstep(4.6,3.2,length(p-vec2(-13.,16.))+(vn(p*1.3)-.5)*1.6),bore=smoothstep(5.2,3.4,length(p-vec2(13.,15.5))+(vn(p*1.3)-.5)*1.8);
-  return y*(1.-path*.92)*(1.-well)*(1.-bore)*smoothstep(.22,.50,n+.12);
+  float path=smoothstep(1.0,.45,abs(p.y-9.4-1.2*sin(p.x*.09)+(vn(p*.8)-.5)));
+  float well=smoothstep(3.7,2.6,length(p-vec2(-13.,16.))+(vn(p*1.3)-.5)*1.6),bore=smoothstep(4.2,2.7,length(p-vec2(13.,15.5))+(vn(p*1.3)-.5)*1.8);
+  return y*(1.-path*.80)*(1.-well)*(1.-bore)*smoothstep(.12,.36,n+.12);
 }
 `;

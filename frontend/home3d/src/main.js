@@ -135,12 +135,13 @@ const go = { trac: 0, tDist: 0, farm: 0 }, spots3 = spots.map((b) => onFruit(+b.
 
 // the tractor and the farmer keep working while you read, whether or not you scroll
 function actors(t, time, dt) {
-  const W = world, onT = t > 1.80 && t < 3.2, onF = t > 7.85 && t < 9.05;
-  if (onT) { const v = 0.95 * clamp((44 - go.trac) / 4); go.trac += v * dt * (calm ? 0 : 1); U.uTrac.value.set(go.trac, calm ? 0.6 : clamp(v), 0); } else { go.trac = -3; U.uTrac.value.set(t < 1.8 ? -4 : 60, 0, 0); }
+  const W = world, onT = t > 1.80 && t < 3.2, onW = t > 1.95 && t < 3.05, onF = t < 1.0 || onW || (t > 7.85 && t < 9.05);
+  if (onT) { const v = 0.95 * clamp((44 - go.trac) / 4); go.trac += v * dt * (calm ? 0 : 1); U.uTrac.value.set(go.trac, calm ? 0.6 : clamp(v), 0); } else { go.trac = 5; U.uTrac.value.set(t < 1.8 ? -9 : 60, 0, 0); }
   W.tractor.group.visible = onT || t < 1.8 || t > 8.7; const rest = !onT; ANCHOR.tractor.set(go.trac, 0, 4.2);
-  W.tractor.group.position.set(rest ? (t < 1.8 ? -3 : 30) : go.trac, 0, 4.2); W.tractor.roll(go.trac, time, onT && !calm); W.driver.group.visible = onT || t < 1.8; if (W.driver.group.visible) W.driver.sit(time, go.trac);
+  W.tractor.group.position.set(rest ? (t < 1.8 ? -9 : 30) : go.trac, 0, 4.2); W.tractor.roll(go.trac, time, onT && !calm); W.driver.group.visible = onT || t < 1.8; if (W.driver.group.visible) W.driver.sit(time, go.trac);
   W.dust.visible = W.smoke.visible = onT;
-  if (onF) go.farm += 0.40 * dt * (calm ? 0 : clamp((30 - go.farm) / 2)); else go.farm = -2; ANCHOR.farmer.set(go.farm, 0, 2.62);
+  if (onW && t < 2.62) go.farm = go.trac - 8; // he works the row the tractor has just left
+  else if (onF) go.farm += 0.40 * dt * (calm ? 0 : clamp((44 - go.farm) / 2)); else go.farm = -2; ANCHOR.farmer.set(go.farm, 0, 2.62);
   W.sprayer.group.visible = W.mist.visible = W.fine.visible = onF;
   if (onF) { W.sprayer.group.position.copy(ANCHOR.farmer); W.sprayer.walk(go.farm, time, calm); U.uNoz.value.copy(W.sprayer.nozzle); U.uAim.value.copy(W.sprayer.aim); }
   const near = t > 2.95 && t < 6.1; W.fruit.group.visible = near; if (near) W.fruit.run(time, U.uWet.value);
@@ -165,9 +166,9 @@ function draw(t, time, dt) {
   const below = c.pos.y < -0.02;
   for (const m of [W.sky, W.ground, W.orchard.group, W.grass, W.air, W.trees, W.yard.group]) m.visible = !below;
   if (below) { W.fruit.group.visible = W.tractor.group.visible = false; } W.under.visible = below; W.rain.visible = !below && U.uWet.value > 0.01; W.grass.visible = !below && c.pos.y < 9; W.air.children[0].visible = c.pos.y < 9;
-  // first seconds: a crane shot down to the farm
-  if (intro < 1 && t < 0.5) { const e = 1 - Math.pow(1 - intro, 3), k = 1 - e; c.pos.y += k * 26; c.pos.z += k * 34; c.pos.x -= k * 16; c.tgt.y -= k * 6; }
-  if (wide < 1) { if (c.pos.y > 8 && t < 1) c.pos.z += 6; const k = clamp((t - 7.95) / 0.15, 0, 1) * clamp((8.75 - t) / 0.15, 0, 1) * 0.36; c.pos.x -= k; c.tgt.x -= k; }
+  // first seconds: the camera comes down to the farmer at work
+  if (intro < 1 && t < 0.5) { const e = 1 - Math.pow(1 - intro, 3), k = 1 - e; c.pos.y += k * 3.2; c.pos.z += k * 6; c.pos.x += k * 3.5; c.focus += k * 7; }
+  if (wide < 1) { if (c.pos.y > 8 && t < 1) c.pos.z += 6 * step(8, 15, c.pos.y); const k = (clamp((t - 7.95) / 0.15) * clamp((8.75 - t) / 0.15) + clamp((0.5 - t) / 0.15) + clamp((t - 2.6) / 0.12) * clamp((3.05 - t) / 0.1)) * 0.36; c.pos.x -= k; c.tgt.x -= k; const f = clamp((0.5 - t) / 0.15); c.pos.z += f * 2.2; c.focus += f * 2.2; c.tgt.y -= f * 0.45; }
   // the visitor's head: small parallax, less when close, and a little breath in the hand that holds the camera
   const reach = c.pos.distanceTo(c.tgt), amt = calm ? 0 : clamp(reach * 0.035, 0.012, 0.4), hand = calm || t > 9.1 ? 0 : clamp(reach * 0.0022, 0.0006, 0.02);
   cam.position.copy(c.pos); cam.position.x += mouse.sx * amt + Math.sin(time * 0.61) * hand; cam.position.y += mouse.sy * amt * 0.5 * (below ? 0.6 : 1) + Math.sin(time * 0.83 + 1) * hand * 0.7; if (!below && cam.position.y < 0.05) cam.position.y = 0.05;
@@ -226,7 +227,7 @@ function placePom(t, dt) {
 const sound = new Ambience(), sb = $(".soundbtn");
 sb.addEventListener("click", () => { const on = sound.toggle(); sb.setAttribute("aria-pressed", on); });
 
-const REST = [0.1, 1.2, 2.5, 3.6, 4.85, 5.5, 6.5, 7.5, 8.4, 9.8];
+const REST = [0.1, 1.38, 2.5, 3.6, 4.85, 5.5, 6.5, 7.5, 8.4, 9.8];
 let last = 0, clock = 0, slow = 0, seen = 0, manual = false, intro = calm ? 1 : 0;
 function update(t, dt) { runCues(t); runArc(t); runRing(t, dt); if (t > 5.74 && t < 6) reveal(); foundV += ((found ? 1 : 0) - foundV) * (1 - Math.exp(-dt * 4)); sound.set(t); }
 function frame(now) {

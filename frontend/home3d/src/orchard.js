@@ -45,7 +45,7 @@ float crownShade(vec3 l,float s){vec3 q=(l-vec3(0.,1.52,0.))/vec3(1.48,1.36,1.48
 
 export function buildOrchard(U, gl) {
   const group = new THREE.Group(), rand = rng(9), tex = { uLeaf: { value: leafTexture(gl.capabilities.getMaxAnisotropy()) } };
-  const LOD = [{ cards: 900, size: 0.20, fruit: 24, seg: [14, 10] }, { cards: 400, size: 0.25, fruit: 24, seg: [7, 5] }, { cards: 150, size: 0.40, fruit: 22, seg: [4, 3] }];
+  const LOD = [{ cards: 1200, size: 0.205, fruit: 24, seg: [14, 10] }, { cards: 500, size: 0.25, fruit: 24, seg: [7, 5] }, { cards: 150, size: 0.40, fruit: 22, seg: [4, 3] }];
 
   const leafMat = new THREE.ShaderMaterial({
     uniforms: Object.assign({}, U, tex), side: THREE.DoubleSide, alphaToCoverage: true,
@@ -64,14 +64,14 @@ export function buildOrchard(U, gl) {
         vec3 V=normalize(cameraPosition-vW),C=normalize(vN);float side=dot(C,V)<0.?-1.:1.;C*=side;
         vec3 N=normalize(C*.75+vO*.80+cross(C,vec3(0.,1.,0.))*(t.b-.5)*.9);
         float sick=sickAt(vW.xz)*(.55+.45*vD.w);
-        vec3 c=mix(vec3(.022,.052,.011),vec3(.070,.128,.022),t.r*.75+.25*vD.w); c=mix(c,vec3(.115,.165,.040),smoothstep(.75,1.,vD.y)*.5);
+        vec3 c=mix(vec3(.018,.062,.012),vec3(.058,.150,.024),t.r*.75+.25*vD.w); c=mix(c,vec3(.090,.185,.038),smoothstep(.75,1.,vD.y)*.5);
         c=mix(c,vec3(.20,.075,.028),step(.90,vD.w)*smoothstep(.45,1.,1.-vU.y)*.55*vD.y); // young copper leaves at the tips
         c=mix(c,c*1.6+vec3(.02,.025,.008),t.g*.35); c=mix(c,vec3(.21,.155,.035)*(.5+t.r*.8),sick*.62); c*=.86+.28*vn(vW.xz*.23);
         float ao=mix(.20,1.,vD.z)*mix(.55,1.,smoothstep(.2,1.5,vW.y));
         float k,m=mapShade(vW,.0011,.0022,k); float sh=mix(vS,m*mix(vS,1.,.45),k)*cloudShade(vW.xz)*mix(1.,smoothstep(0.,2.1,vW.y),smoothstep(.30,.08,uSun.y)*.75);
         float dif=max(dot(N,uSun),0.); float thru=pow(max(dot(-V,uSun),0.),3.)*.8+max(dot(-N,uSun),0.)*.5;
         vec3 o=c*(uAmb*(.85+.55*N.y)*1.55*ao+uSunCol*sh*dif*.80*mix(.6,1.,ao));
-        o+=c*vec3(1.55,1.45,.42)*uSunCol*sh*thru*.75;
+        o+=c*vec3(1.20,1.50,.42)*uSunCol*sh*thru*.75;
         vec3 H=normalize(V+uSun);o+=uSunCol*sh*pow(max(dot(N,H),0.),30.)*.075*(1.+uWet*1.5)+skyCol(reflect(-V,N))*(.016+.10*pow(1.-max(dot(N,V),0.),4.))*ao*(1.+uWet);
         gl_FragColor=vec4(fogged(o,vW),al); }`,
   });
@@ -102,7 +102,7 @@ export function buildOrchard(U, gl) {
     const lumps = []; // branches end in lumps of leaves, that is what gives a tree its broken outline
     for (let i = 0; i < 26; i++) { const a = i * 2.4 + rand(), y = -0.72 + 1.62 * ((i + 0.5) / 26), r = Math.sqrt(Math.max(1 - y * y * 0.92, 0)) * (0.80 + rand() * 0.22); lumps.push([Math.cos(a) * r * 1.16, 1.48 + y * 1.16 + (rand() - 0.5) * 0.12, Math.sin(a) * r * 1.16, 0.34 + rand() * 0.16]); }
     const cards = [];
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 1200; i++) {
       const L = lumps[i % 26], u = rand() * 2 - 1, t = rand() * 6.283, s = Math.sqrt(1 - u * u), q = Math.pow(rand(), 0.45) * L[3] * 1.12, inner = i % 9 === 0 ? 0.55 : 1;
       const p = new THREE.Vector3(L[0] * inner + Math.cos(t) * s * q, L[1] * (inner < 1 ? 0.92 : 1) + u * q * 0.85, L[2] * inner + Math.sin(t) * s * q); if (p.y < 0.28) p.y = 0.28 + rand() * 0.2;
       const out = new THREE.Vector3(p.x, (p.y - 1.1) * 0.8, p.z), r = out.length(); out.normalize();
@@ -157,17 +157,17 @@ export function buildGround(U) {
     uniforms: U,
     vertexShader: `varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
     fragmentShader: COMMON + SHADOW + GROUND + /* glsl */ `
-      varying vec3 vW; uniform vec3 uTrac;
+      varying vec3 vW;
       void main(){ vec2 p=vW.xz; if(length(p-vec2(-13.,16.))<1.62)discard; if(uPass>.5){gl_FragColor=vec4(1.);return;}
         vec3 V=normalize(cameraPosition-vW);float d=length(cameraPosition-vW),near=smoothstep(26.,4.,d),fine=smoothstep(8.,1.5,d);
         float a=fbm(p*.6),b=fbm(p*5.),e=near>.01?vn(p*23.):.5,f=fine>.01?vn(p*71.):.5;
         vec3 soil=mix(vec3(.130,.066,.034),vec3(.225,.128,.072),a*.7+b*.5-.08);
         vec4 q=plotMix(p);vec3 c=soil;float h=b*.055+e*.014*near+f*.0045*fine,wet=q.z*.85;
-        vec3 grass=mix(vec3(.052,.082,.018),vec3(.125,.140,.040),a*.8+b*.4);
-        c=mix(c,grass*(.65+.7*b),q.y*.75*mix(.75,1.,smoothstep(4.,18.,d)));
+        vec3 grass=mix(vec3(.030,.084,.016),vec3(.080,.150,.030),a*.8+b*.4);
+        c=mix(c,grass*(.65+.7*b),q.y*.95*mix(.90,1.,smoothstep(4.,18.,d)));c*=1.-.38*q.y*smoothstep(13.,6.,d)*(.6+.6*e);
         // fallen leaves and small clods under the trees
         c=mix(c,vec3(.20,.13,.055)*(.6+e),q.x*smoothstep(.70,.82,vn(p*13.)+.1*e)*near*.7);
-        if(q.w>.01){ float done=smoothstep(.3,-.3,p.x-uTrac.x+.9)*smoothstep(1.05,.95,abs(p.y-4.2)); // behind the tractor the soil is freshly turned
+        if(q.w>.01){ float done=smoothstep(1.05,.95,abs(p.y-4.2)); // behind the tractor the soil is freshly turned
           float ln=sin((p.y-4.2)*6.283/.28+vn(p*2.)*1.3);float cl=fbm(p*vec2(7.,9.));vec3 t=mix(soil*.92,vec3(.105,.048,.024)*(.55+cl*1.2),done);
           c=mix(c,t,q.w);h+=q.w*done*(ln*.040+cl*.11*near);
           float tr=smoothstep(.17,.12,abs(abs(p.y-4.2)-.66))*(1.-done);h-=tr*q.w*.02;c*=1.-.18*tr*q.w; }
@@ -179,7 +179,7 @@ export function buildGround(U) {
         vec2 o=vec2(max(max(-54.-p.x,p.x-49.6),0.),max(-199.-p.y,0.));float out1=smoothstep(.4,1.8,o.x+o.y+max(p.y-70.,0.));
         if(out1>0.){vec2 w=p+vec2(0.,(vn(p*.011)-.5)*26.);vec2 cs=vec2(62.,88.),id=floor(w/cs),fr=fract(w/cs);float r=h21(id+3.7),r2=h21(id+11.3);
           vec2 edge=min(fr,1.-fr)*cs;float bund=smoothstep(2.4,.9,min(edge.x,edge.y)+(vn(p*.5)-.5)*1.2);
-          vec3 fc=r<.30?vec3(.062,.105,.022):r<.52?vec3(.120,.150,.036):r<.70?vec3(.27,.205,.075):r<.84?vec3(.185,.098,.055):vec3(.045,.085,.022);
+          vec3 fc=r<.34?vec3(.045,.115,.022):r<.64?vec3(.080,.155,.032):r<.74?vec3(.200,.190,.065):r<.82?vec3(.150,.088,.050):vec3(.034,.092,.022);
           float co=r2<.5?w.x:w.y,ln=.5+.5*sin(co*6.283/(1.1+r2*1.6));float fw=fwidth(co);fc*=mix(1.,.62+.6*ln,smoothstep(1.,.25,fw));
           fc*=.72+.55*fbm(p*.09+r*9.)+.25*(b-.5);fc=mix(fc,vec3(.075,.090,.030)*(.6+b),bund*.8);c=mix(c,fc,out1);h+=out1*ln*.10*near;q.y=mix(q.y,1.,out1);}
         wet=max(wet,uWet*.8);c*=mix(1.,.40,wet);
@@ -204,26 +204,26 @@ export function buildGround(U) {
 export function buildGrass(U) {
   const rand = rng(23), pos = [], idx = [], S = 3; for (let i = 0; i < S; i++) pos.push(-1, i / S, 0, 1, i / S, 0); pos.push(0, 1, 0); for (let i = 0; i < S - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } idx.push(4, 5, 6);
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-  const n = 78000, d = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const tuft = rand() < 0.75 ? 1 : 0; if (tuft && i % 7) { const b = i - (i % 7); d[i * 4] = (d[b * 4] + (rand() - 0.5) * 0.0045 + 1) % 1; d[i * 4 + 1] = (d[b * 4 + 1] + (rand() - 0.5) * 0.0045 + 1) % 1; } else { d[i * 4] = rand(); d[i * 4 + 1] = rand(); } d[i * 4 + 2] = rand(); d[i * 4 + 3] = rand(); }
+  const n = 112000, d = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const tuft = rand() < 0.75 ? 1 : 0; if (tuft && i % 7) { const b = i - (i % 7); d[i * 4] = (d[b * 4] + (rand() - 0.5) * 0.0045 + 1) % 1; d[i * 4 + 1] = (d[b * 4 + 1] + (rand() - 0.5) * 0.0045 + 1) % 1; } else { d[i * 4] = rand(); d[i * 4 + 1] = rand(); } d[i * 4 + 2] = rand(); d[i * 4 + 3] = rand(); }
   g.setAttribute("iG", new THREE.InstancedBufferAttribute(d, 4)); g.instanceCount = n;
   const mat = new THREE.ShaderMaterial({
     uniforms: U, side: THREE.DoubleSide,
     vertexShader: COMMON + `bool inPlot(vec2 p){return true;} vec2 treeOff(vec2 p){return vec2(p.x-round(p.x/4.5)*4.5,p.y-round(p.y/3.)*3.);}` + GROUND + /* glsl */ `
       attribute vec4 iG; uniform vec4 uHand; uniform vec3 uFwd; varying vec3 vW,vN; varying float vT,vR; varying vec2 vB;
-      void main(){ const float B=34.; vec2 c=cameraPosition.xz+uFwd.xz*B*.40; vec2 xz=mod(iG.xy*B-c,B)-B*.5+c; float t=position.y,d=length(vec3(xz.x,0.,xz.y)-cameraPosition);
+      void main(){ const float B=27.; vec2 c=cameraPosition.xz+uFwd.xz*B*.40; vec2 xz=mod(iG.xy*B-c,B)-B*.5+c; float t=position.y,d=length(vec3(xz.x,0.,xz.y)-cameraPosition);
         vec4 q=plotMix(xz);float y=yardGrass(xz);float in1=max(q.y*.9,y);in1=max(in1,q.x*.16*step(.86,iG.z));
         float grow=step(iG.w*.95,in1)*smoothstep(B*.52,B*.36,length(xz-c));
-        float H=(.045+.13*iG.z*iG.z)*(.55+.8*vn(xz*.5))*(1.+y*.9*vn(xz*.21+7.));H*=grow;
+        float broad=step(.86,iG.w);float H=(.070+.19*iG.z*iG.z)*(1.-.45*broad)*(.55+.9*vn(xz*.5))*(1.+y*.9*vn(xz*.21+7.));H*=grow;
         float a=iG.z*47.;vec2 ld=vec2(cos(a),sin(a));float g=vn(xz*.16-vec2(uTime*.6,uTime*.3));
         vec2 b=ld*(.3+.6*iG.w)+vec2(.86,.5)*(g*g*.9+sin(uTime*3.+iG.z*20.)*.05);vec2 hd=xz-uHand.xy;b+=normalize(hd+1e-4)*exp(-dot(hd,hd)*1.1)*uHand.z*1.2;
         float bl=clamp(length(b),.02,1.6),at=bl*t;vec2 bd=b/length(b);vec3 p=vec3(bd.x*(1.-cos(at)),sin(at),bd.y*(1.-cos(at)))*H/bl;vec3 tg=vec3(bd.x*sin(at),cos(at),bd.y*sin(at));vec3 sd=vec3(-ld.y,0.,ld.x);
-        p.xz+=xz;p+=sd*position.x*(.0028+.0026*iG.w)*(1.+d*.10)*(1.-t*t)*grow;vN=normalize(cross(sd,tg)+sd*position.x*.5);vW=p;vT=t;vR=iG.w;vB=vec2(in1,y);
+        p.xz+=xz;p+=sd*position.x*(.0030+.0028*iG.w)*(1.+1.9*broad)*(1.+d*.14)*(1.-t*t)*grow;vN=normalize(cross(sd,tg)+sd*position.x*.5);vW=p;vT=t;vR=iG.w;vB=vec2(in1,y);
         gl_Position=grow<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.); }`,
     fragmentShader: COMMON + SHADOW + /* glsl */ `varying vec3 vW,vN; varying float vT,vR; varying vec2 vB;
       void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;N=normalize(N+vec3(0.,1.1,0.));
-        vec3 c=mix(vec3(.030,.052,.012),mix(vec3(.080,.128,.028),vec3(.150,.170,.050),vR),vT);c=mix(c,vec3(.25,.19,.085),step(.86,fract(vR*13.))*.7*vT);c*=.8+.4*vn(vW.xz*.4);
-        float sh=sunVis(vec3(vW.x,vW.y+.02,vW.z),gridShade(vW));float ao=mix(.35,1.,vT);
-        vec3 o=c*(uAmb*1.55*ao+uSunCol*sh*(max(dot(N,uSun),0.)*.72+pow(max(dot(-V,uSun),0.),4.)*.8*vT)*ao);o+=uSunCol*sh*pow(max(dot(N,normalize(V+uSun)),0.),24.)*.05*vT*(1.+uWet*2.);
+        vec3 c=mix(vec3(.028,.078,.014),mix(vec3(.062,.165,.028),vec3(.120,.210,.046),vR),vT);c=mix(c,vec3(.25,.19,.085),step(.95,fract(vR*13.))*.6*vT);c*=.8+.4*vn(vW.xz*.4);
+        float sh=sunVis(vec3(vW.x,vW.y+.02,vW.z),gridShade(vW));float ao=mix(.55,1.,vT);
+        vec3 o=c*(uAmb*1.75*ao+uSunCol*sh*(max(dot(N,uSun),0.)*.72+pow(max(dot(-V,uSun),0.),4.)*.8*vT)*ao);o+=uSunCol*sh*pow(max(dot(N,normalize(V+uSun)),0.),24.)*.05*vT*(1.+uWet*2.);
         gl_FragColor=vec4(fogged(o,vW),1.); }`,
   });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.userData.full = n; return m;

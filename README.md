@@ -222,7 +222,7 @@ in `config/settings.py` to your domain, and load data with `--no-demo`.
 
 ## 3D home page
 
-The home page is a WebGL scroll story in 10 steps on a two-hectare pomegranate farm: the plot, the well and borewell, the
+The home page is a WebGL scroll story in 10 steps on a two-hectare pomegranate farm: a farmer at work and the plot, the well and borewell, the
 tractor, one red fruit, the disease, reading the spots at night, the roots under the soil, the products, the farmer
 spraying, and a pomegranate that opens into three gates. All shapes, light and sound are made in code, so there are no
 model or audio files to download. Sound starts only after a click on "Sound".

@@ -35,7 +35,7 @@ export class Ambience {
   // how loud each sound is at this moment of the story
   levels(t) {
     const under = band(t, 6.05, 6.93, 0.05), night = band(t, 5.05, 5.95), rain = band(t, 4.35, 4.95);
-    return { wind: under ? 0.12 : night ? 0.22 : rain ? 0.4 : 0.55, night, day: Math.max(band(t, -1, 4.1), band(t, 7.2, 11)) * (1 - 0.6 * band(t, 2, 2.9)), water: 0.10 * band(t, 1.1, 1.4) + 0.42 * band(t, 1.62, 1.95, 0.2), tractor: 0.10 * band(t, 0.6, 1.1, 0.4) + 0.55 * band(t, 2.1, 2.92, 0.2), spray: 0.20 * band(t, 8.05, 8.68, 0.15), rain: 0.30 * rain };
+    return { wind: under ? 0.12 : night ? 0.22 : rain ? 0.4 : 0.55, night, day: Math.max(band(t, -1, 4.1), band(t, 7.2, 11)) * (1 - 0.6 * band(t, 2, 2.9)), water: 0.10 * band(t, 1.1, 1.4) + 0.42 * band(t, 1.6, 2.0, 0.2), tractor: 0.08 * band(t, 0.6, 1.1, 0.2) + 0.55 * band(t, 2.1, 2.62, 0.15), spray: 0.20 * Math.max(band(t, -1, 0.42), band(t, 2.7, 2.95, 0.12), band(t, 8.05, 8.68, 0.15)), rain: 0.30 * rain };
   }
   set(t) { if (!this.on) return; const l = (this.lv = this.levels(t)), now = this.c.currentTime; for (const k in l) this.ch[k].gain.setTargetAtTime(l[k], now, 0.35); if (this.was < 9.27 && t >= 9.27) this.pop(); this.was = t; }
 }
