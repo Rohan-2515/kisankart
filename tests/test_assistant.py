@@ -121,6 +121,13 @@ class ChatTests(SeededTestCase):
                          f"Patte hatayein.\n{CARD_NOTE['hinglish']}")
         self.assertEqual(self.ask(**kw).json()["text"], text)
 
+    def test_paddy_farmer_is_not_told_to_drain_the_field(self):
+        text = "नाइट्रोजन कम दें। खेत में जल निकासी का ध्यान रखें और बीज उपचार करें। खेत में पानी बनाए रखें।"
+        r = self.ask(lang="hi", problem_ids=["paddy-blast"], answer=text).json()
+        self.assertEqual(r["text"], "नाइट्रोजन कम दें। खेत में पानी बनाए रखें।")
+        r = self.ask(lang="hi", problem_ids=["guava-wilt"], answer=text).json()
+        self.assertEqual(r["text"], text)
+
     def test_english_answer_is_not_spoken_in_hindi(self):
         self.assertEqual(self.ask(lang="en", answer="Remove weeds early.").json()["speak"], "Remove weeds early.")
 
