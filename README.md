@@ -63,7 +63,7 @@ Every check is kept in `/django-admin/` under Photo checks, with its photos.
 
 1. The 🎤 button on every page opens a chat window. The farmer types or speaks in Hinglish, Hindi, Marathi or English.
 2. `assistant/bot.py` sends the question, the last few messages and our problem and product lists to Google Gemini.
-   It uses other free models than the photo check (`CHATBOT_MODELS`), because each model has its own daily quota.
+   It starts with lighter free models than the photo check (`CHATBOT_MODELS`), because each model has its own daily quota.
 3. Gemini writes the advice and picks problems and products by id. Names, doses and prices on the cards come from
    the database. The AI is not given our medicines: they are added
    only from the disease's own recommendations. A sentence where the AI writes a dose or a medicine is removed

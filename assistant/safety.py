@@ -99,6 +99,16 @@ MEDICINE_NOTE = {
 }
 
 
+CARD_NOTE = {
+    "hinglish": "Is bimari ki dawa aur sahi matra neeche di gayi hai.",
+    "hi": "इस बीमारी की दवा और सही मात्रा नीचे दी गई है।",
+    "mr": "या रोगाचे औषध आणि योग्य प्रमाण खाली दिले आहे.",
+    "en": "The medicine and the right dose for this disease are given below.",
+}
+_CARD_TALK = re.compile(r"\bcards?\b|कार्ड", re.I)
+_OTHER_CARDS = re.compile(r"kisan|credit|health|soil|aadhaa?r|किसान|क्रेडिट|हेल्थ|मृदा|स्वास्थ्य|आधार|आरोग्य", re.I)
+
+
 def _drop(text, unwanted, note):
     lines, dropped = [], False
     for line in text.split("\n"):
@@ -110,12 +120,17 @@ def _drop(text, unwanted, note):
             if not line:
                 continue
         lines.append(line)
-    return "\n".join(lines + [note]) if dropped else text
+    return "\n".join(lines + [note]).strip() if dropped else text
 
 
 def remove_doses(text, lang):
     """Drop sentences where the AI states an amount of medicine or fertiliser."""
     return _drop(text, _has_dose, DOSE_NOTE[lang])
+
+
+def remove_card_talk(text):
+    """The AI can't know which cards are shown. Soil health and Kisan credit cards are real topics and stay."""
+    return _drop(text, lambda s: _CARD_TALK.search(s) and not _OTHER_CARDS.search(s), "")
 
 
 def remove_medicines(text, words, lang):

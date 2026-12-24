@@ -155,7 +155,7 @@ AI_CHECKER_MODELS = [m.strip() for m in os.environ.get(
 AI_CHECKER_DAILY_LIMIT = int(os.environ.get('AI_CHECKER_DAILY_LIMIT', '5'))  # photo checks per user in 24 hours
 
 # Farmer chatbot (assistant/bot.py). Uses the same key as the photo checker. Each free model has its own daily
-# quota, so these are not the photo checker's models. They are tried in this order.
+# quota, so only the last one is shared with the photo checker. They are tried in this order.
 CHATBOT_MODELS = [m.strip() for m in os.environ.get(
-    'CHATBOT_MODELS', 'gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',') if m.strip()]
+    'CHATBOT_MODELS', 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash').split(',') if m.strip()]
 CHATBOT_DAILY_LIMIT = int(os.environ.get('CHATBOT_DAILY_LIMIT', '40'))  # questions per user in 24 hours

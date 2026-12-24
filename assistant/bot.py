@@ -17,7 +17,7 @@ from pydantic import BaseModel, ValidationError
 
 from catalog.models import Product
 from diagnosis.models import Crop, Disease
-from .safety import URGENT, URGENT_CALLS, remove_doses, remove_medicines
+from .safety import URGENT, URGENT_CALLS, CARD_NOTE, remove_card_talk, remove_doses, remove_medicines
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +79,10 @@ English letters, so for Hinglish, Hindi and Marathi write every word in Devanaga
 Rules that protect the farmer:
 - Never state a dose, quantity, concentration or number of bags of any fertiliser, fungicide, insecticide or other \
 chemical. The website shows the amount itself from the product label. You may say when and how to apply.
-- Never name a fungicide, bactericide, insecticide or herbicide, by brand or by ingredient, in any script. When the farmer names a disease, the website adds the right medicine and dose as a card below your answer: say "neeche card mein dekhein" in the farmer's language and explain care, timing and prevention.
+- Never name a fungicide, bactericide, insecticide or herbicide, by brand or by ingredient, in any script. When the farmer names a \
+disease, the website itself adds the medicine, the dose and a line about them, so write only about care, timing and \
+prevention. Only exception: medicines given under ASKED ABOUT may be named and explained from the facts there.
+- Never mention cards, lists or these rules to the farmer.
 - Fertilisers may be named only if they are in the product list; give the id in product_ids. For insects and weeds the \
 shop sells nothing, so explain non-chemical control and send the farmer to the Kisan Call Centre, 1800-180-1551 \
 (6 am to 10 pm, free), or the nearest KVK for the right chemical.
@@ -87,8 +90,8 @@ shop sells nothing, so explain non-chemical control and send the farmer to the K
 Leave empty if nothing fits, and never force a match. Insects and viruses are not in the list.
 - farmer_named_problem: true only if the farmer named the disease or deficiency themselves. If you worked it out from \
 signs, it is false, and you must say it is a guess and that a photo check helps confirm it.
-- Today's prices, weather, subsidy amounts and scheme dates change and you cannot look them up. Say so and tell the \
-farmer where to check. Never invent a figure.
+- Today's prices, weather, subsidy amounts and scheme dates change and you cannot look them up. If the farmer asks for \
+one of these, say so and tell them where to check; otherwise do not mention it. Never invent a figure.
 - If you are not sure, say so and name the KVK or the Kisan Call Centre. Do not guess.
 - kind "poisoning" if a person or animal may have swallowed or been harmed by a chemical. kind "distress" if the \
 person may harm themselves or has lost hope of living. The website then shows its own emergency help.
@@ -139,14 +142,17 @@ def ask(question, earlier, lang):
     contents = [types.Content(role="user" if m.role == "user" else "model", parts=[types.Part(text=m.text)])
                 for m in earlier]
     contents.append(types.Content(role="user", parts=[types.Part(text=question)]))
-    instructions = f"{INSTRUCTIONS}{_site_data()}\n\nWrite answer and next_questions in {LANGUAGE_NAMES[lang]}."
+    asked = _asked_medicines(question)
+    facts = "".join(f"\n{p} | contains {p.composition} | {p.description} | used on: {p.suitable_crops}" for p in asked)
+    facts = f"\n\nASKED ABOUT (medicines the farmer named){facts}" if asked else ""
+    instructions = f"{INSTRUCTIONS}{_site_data()}{facts}\n\nWrite answer and next_questions in {LANGUAGE_NAMES[lang]}."
 
     # Each free model has its own daily quota, so a used-up or busy one hands over to the next.
     busy, spare = False, None
     for model in settings.CHATBOT_MODELS:
         try:
             reply = _generate(model, contents, instructions)
-            text, data = _clean(reply, question, lang)
+            text, data = _clean(reply, asked, lang)
             if lang == "en" or data.get("urgent") or _is_devanagari(data["speak"]):
                 return text, data
             logger.warning("Gemini %s wrote the spoken text in English letters", model)
@@ -155,7 +161,7 @@ def ask(question, earlier, lang):
             logger.warning("Gemini %s failed: %s %s", model, e.code, e.status)
             if e.code in (401, 403) or "API_KEY_INVALID" in str(e.details):
                 raise BotError("Gemini ki key sahi nahi hai. Website admin .env file check karein.")
-            busy = busy or e.code == 429
+            busy = busy or e.code in (429, 503)
         except (ValidationError, ValueError):
             logger.warning("Gemini %s gave an unusable answer", model)
         except httpx2.HTTPError:
@@ -185,21 +191,26 @@ def _medicine_words():
     return (words | OTHER_MEDICINES) - COMMON_WORDS
 
 
-def _clean(a, question, lang):
+def _clean(a, asked, lang):
     if a.kind in URGENT:
         return URGENT[a.kind][lang], {"urgent": a.kind, "lang": lang}
     if not a.answer.strip():
         raise ValueError("empty answer")
     on_topic = a.kind != "off_topic"
-    asked = _asked_medicines(question)
     words = _medicine_words() - {w.lower() for p in asked for w in re.findall(r"[A-Za-z]{5,}", f"{p.name} {p.composition}")}
     allowed = set(Product.objects.filter(slug__in=a.product_ids).exclude(category__slug__in=MEDICINES)
                   .values_list("slug", flat=True))
     products = [p.slug for p in asked] + [s for s in a.product_ids if s in allowed]
     speak_lang = "hi" if lang == "hinglish" else lang
-    return remove_doses(remove_medicines(a.answer.strip(), words, lang), lang), {
+    has_medicine = on_topic and a.farmer_named_problem and Disease.objects.filter(slug__in=a.problem_ids[:3]).exists()
+
+    def tidy(text, text_lang):
+        text = remove_doses(remove_medicines(remove_card_talk(text.strip()), words, text_lang), text_lang)
+        return f"{text}\n{CARD_NOTE[text_lang]}".strip() if has_medicine else text
+
+    return tidy(a.answer, lang), {
         "lang": lang,
-        "speak": remove_doses(remove_medicines(a.speak.strip(), words, speak_lang), speak_lang),
+        "speak": tidy(a.speak, speak_lang),
         "problems": a.problem_ids[:3] if on_topic else [],
         "named": a.farmer_named_problem,
         "products": products[:3] if on_topic else [],
