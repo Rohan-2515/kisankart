@@ -154,7 +154,11 @@ demo accounts, run `python manage.py seed_kisankart --no-demo`.
 
 ## Put it online for free
 
-The site runs on Render (free web service) with a free Neon Postgres database.
+Quick way: in Render choose New > Blueprint and this repository. `render.yaml` sets up the site and a free Render
+database, and asks only for `GEMINI_API_KEY`. Render deletes a free database about 30 days after it was made, so move to
+Neon before then.
+
+Lasting way: Render (free web service) with a free Neon Postgres database, which has no end date.
 
 1. Neon: create a project in the Singapore region and copy its connection string.
 2. Render: New > Web Service > this repository. Region Singapore, instance type Free, health check path `/healthz`.

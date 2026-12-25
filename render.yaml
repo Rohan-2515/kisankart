@@ -1,0 +1,29 @@
+# Render Blueprint: the free web service and its database. Only GEMINI_API_KEY is asked for; the rest is made by Render.
+# Render deletes a free database about 30 days after it was made. Move the data (for example to Neon) before that.
+services:
+  - type: web
+    name: kisankart
+    runtime: python
+    plan: free
+    region: singapore
+    branch: go-live
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi --worker-class gthread --workers 1 --threads 8 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kisankart-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: kisankart-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
