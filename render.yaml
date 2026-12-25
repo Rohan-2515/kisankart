@@ -19,6 +19,9 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD
         generateValue: true
+      # Public code that proves to Google Search Console who owns the site.
+      - key: GOOGLE_SITE_VERIFICATION
+        value: T3GfEzGurwX8JYTcczISg-wNhs2nGDfk73YooGyWrHY
       - key: GEMINI_API_KEY
         sync: false
 
