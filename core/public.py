@@ -40,4 +40,5 @@ def healthz(request):
 @require_GET
 def robots(request):
     return HttpResponse("User-agent: *\nDisallow: /panel/\nDisallow: /django-admin/\nDisallow: /accounts/\n"
-                        "Disallow: /orders/\nDisallow: /*?*s=\n", content_type="text/plain")
+                        "Disallow: /orders/\nDisallow: /*?*s=\n\n"
+                        f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}\n", content_type="text/plain")

@@ -1,6 +1,7 @@
 {% extends user.is_authenticated|yesno:"app_base.html,base.html" %}
 {% load static %}
-{% block title %}Crop disease library{% endblock %}
+{% block title %}Crop disease library: signs and treatment{% endblock %}
+{% block description %}Diseases and nutrient deficiencies of {{ crops|length }} Indian crops, in English and Hindi, with the branded products that treat them.{% endblock %}
 {% block band %}
 <section class="band" style="--y:40%"><img src="{% static 'scenes/fruit.webp' %}" alt="" fetchpriority="high">
   <div class="band-in"><h1>Crop disease library</h1><p class="hi" lang="hi">फसल के रोग और इलाज</p>

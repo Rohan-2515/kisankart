@@ -173,6 +173,8 @@ The first deploy loads the catalog and the demo shops and creates the user `admi
 set `RELOAD_CATALOG=1` for one deploy to load a changed `catalog/seed_data.py` (this overwrites edits to the catalog).
 Uploaded photos are kept in the database, because Render's free disk is wiped at every restart.
 A free site sleeps after 15 minutes without visitors, and the next visit then takes about a minute.
+To show the site in Google Search, add its address in Search Console, choose the HTML tag method, and set
+`GOOGLE_SITE_VERIFICATION` to the code in the tag. After verifying, submit `sitemap.xml` there.
 Set `SHOW_DEMO_NOTICE=0` after removing the demo shops.
 
 ## Products and images

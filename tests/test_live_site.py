@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 from io import StringIO
@@ -14,7 +15,7 @@ from django.urls import reverse
 
 from accounts.models import Shop, User
 from catalog.models import Listing, Product
-from diagnosis.models import CheckedPhoto, PhotoCheck
+from diagnosis.models import CheckedPhoto, Disease, PhotoCheck
 from orders.models import Order
 
 ADMIN_PW = "a-long-test-password"
@@ -123,3 +124,28 @@ class LiveSettingsTests(TestCase):
     def test_live_site_refuses_to_start_half_configured(self):
         self.assertIn("DJANGO_SECRET_KEY", self.load(RENDER="true").stderr)
         self.assertIn("DATABASE_URL", self.load(RENDER="true", DJANGO_SECRET_KEY="x").stderr)
+
+
+class SearchEngineTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        setup_live()
+
+    def test_every_sitemap_page_opens_with_its_own_title_and_description(self):
+        urls = re.findall(r"<loc>http://testserver(.*?)</loc>", self.client.get("/sitemap.xml").content.decode())
+        self.assertEqual(len(urls), 5 + Disease.objects.count() + Product.objects.count())
+        self.assertContains(self.client.get("/robots.txt"), "Sitemap: http://testserver/sitemap.xml")
+        titles, descriptions = set(), set()
+        for url in urls:
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            page = r.content.decode()
+            self.assertIn(f'<link rel="canonical" href="http://testserver{url}">', page)
+            titles.add(re.search(r"<title>(.*?)</title>", page, re.S)[1])
+            descriptions.add(re.search(r'<meta name="description" content="(.*?)">', page, re.S)[1])
+        self.assertEqual((len(titles), len(descriptions)), (len(urls), len(urls)))
+
+    def test_google_verification_tag(self):
+        self.assertNotContains(self.client.get("/about/"), "google-site-verification")
+        with override_settings(GOOGLE_SITE_VERIFICATION="abc123"):
+            self.assertContains(self.client.get("/about/"), '<meta name="google-site-verification" content="abc123">')

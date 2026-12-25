@@ -1,6 +1,7 @@
 {% extends user.is_authenticated|yesno:"app_base.html,base.html" %}
 {% load static %}
-{% block title %}Crop disease finder{% endblock %}
+{% block title %}Crop disease finder (फसल रोग पहचान){% endblock %}
+{% block description %}Pick your crop, tick the signs you see, and find the likely disease with the right product and dose. Free, no login.{% endblock %}
 {% block band %}
 <section class="band" style="--y:48%"><img src="{% static 'scenes/sick.webp' %}" alt="" fetchpriority="high">
   <div class="band-in"><h1>Crop disease finder</h1><p class="hi" lang="hi">फसल रोग पहचान</p>

@@ -1,5 +1,7 @@
 {% extends user.is_authenticated|yesno:"app_base.html,base.html" %}
-{% block title %}{{ disease.name }} in {{ disease.crop.name }}{% endblock %}
+{% block title %}{{ disease.name }} in {{ disease.crop.name }} ({{ disease.hindi_name }}): treatment{% endblock %}
+{% block og_title %}{{ disease.name }} in {{ disease.crop.name }}: signs and treatment{% endblock %}
+{% block description %}{{ disease.crop.name }} {{ disease.name|lower }} ({{ disease.crop.hindi_name }}, {{ disease.hindi_name }}): {{ disease.description|truncatechars:110 }} Branded products and dose.{% endblock %}
 {% block content %}
 <p class="crumb"><a href="{% url 'diagnosis:library' %}">Disease library</a> / {{ disease.crop.name }}</p>
 <div class="page-head"><div>

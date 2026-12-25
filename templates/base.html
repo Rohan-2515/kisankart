@@ -8,7 +8,14 @@
 <link rel="stylesheet" href="{% static 'css/assistant.css' %}">
 <script src="{% static 'js/site.js' %}"></script>
 <meta name="description" content="{% block description %}Find what is wrong with your crop and which genuine branded fertiliser or fungicide treats it, with the dose.{% endblock %}">
-<link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+{% if request %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'scenes/farmer.webp' %}">{% endif %}
+<meta property="og:site_name" content="KisanKart">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{% block og_title %}KisanKart: right fertilizer for the right crop problem{% endblock %}">
+{% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">
+{% endif %}<link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
 <meta name="referrer" content="no-referrer-when-downgrade">
 </head>
 <body>

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load humanize %}
-{% block title %}{{ product }}{% endblock %}
+{% block title %}{{ product }}{% if product.grade and product.grade not in product.name %} {{ product.grade }}{% endif %}: uses and dose{% endblock %}
+{% block og_title %}{{ product }}: uses and dose{% endblock %}
+{% block description %}{{ product }} by {{ product.brand.manufacturer }}. {{ product.description|truncatechars:110 }} See composition, crops, dose and pack size.{% endblock %}
 {% block content %}
 <p class="crumb"><a href="{% url 'catalog:list' %}">Fertilizers</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></p>
 {% include "includes/demo_notice.html" %}

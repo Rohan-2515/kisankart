@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     'django.contrib.humanize',
     'accounts',
     'catalog',
@@ -87,7 +88,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'orders.context_processors.cart_count',
-                'core.context_processors.demo_site',
+                'core.context_processors.site',
             ],
         },
     },
@@ -180,6 +181,9 @@ if LIVE:
 
 # Shows the "sample shops and prices" notice. Set SHOW_DEMO_NOTICE=0 once only real shops are left.
 SHOW_DEMO_NOTICE = os.environ.get('SHOW_DEMO_NOTICE', '1') == '1'
+
+# The code from Google Search Console's "HTML tag" method (only the content value).
+GOOGLE_SITE_VERIFICATION = os.environ.get('GOOGLE_SITE_VERIFICATION', '').strip()
 
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'accounts:login_farmer'
