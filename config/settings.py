@@ -111,6 +111,7 @@ DATABASES = {
 # The live site keeps its data in Postgres, because a free host wipes local files on every restart.
 if os.environ.get('DATABASE_URL'):
     DATABASES['default'] = dj_database_url.config(conn_max_age=60, conn_health_checks=True)
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True  # Neon's default address goes through a pooler
 elif os.environ.get('RENDER'):
     raise ImproperlyConfigured('Set DATABASE_URL on Render, or all data is lost at every restart.')
 
