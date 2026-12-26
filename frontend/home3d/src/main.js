@@ -94,7 +94,21 @@ const none = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); 
 U.uHand = { value: new THREE.Vector4() }; U.uShM = { value: new THREE.Matrix4() }; U.uShMap = { value: none };
 
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false }); } catch (e) { root.classList.add("nogl"); }
+// Without a real graphics card the scene is far too slow: Google's page checker and old PCs get the pictures instead.
+// Add ?3d=1 to the address to force the scene, for example in a test browser.
+const force3d = new URLSearchParams(location.search).get("3d") === "1";
+const softwareOnly = () => {
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return true;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+};
+try {
+  if (!force3d && softwareOnly()) throw new Error("no graphics card");
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
+} catch (e) { root.classList.add("nogl"); }
 
 const mouse = { x: 0, y: 0, sx: 0, sy: 0, seen: 0 };
 addEventListener("pointermove", (e) => { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = -(e.clientY / innerHeight) * 2 + 1; mouse.seen = 1; }, { passive: true });
